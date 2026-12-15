@@ -59,6 +59,33 @@
   #start .keys span{background:rgba(20,50,35,.38);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;font-size:12.5px;backdrop-filter:blur(5px)}
   #start .keys b{color:#ffe27a}
   @media (max-width:640px){#title h1{font-size:16px}#stats .big{font-size:25px}#stats .row{font-size:11px}#boostWrap{width:120px}.topbtns{top:118px}}
+  #menuBtns{margin-top:28px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:0 16px}
+  #menuBtns button{cursor:pointer;border:none;font-family:inherit;font-size:17px;font-weight:800;padding:14px 34px;border-radius:999px;background:rgba(255,255,255,.94);color:#2c6e3e;box-shadow:0 8px 28px rgba(20,60,30,.4)}
+  #menuBtns button.ghost{background:rgba(20,50,35,.42);color:#fff;border:1px solid rgba(255,255,255,.6)}
+  #menuBtns button:disabled{opacity:.45;cursor:default}
+  #objective{top:86px;left:20px;max-width:min(420px,72vw);background:rgba(20,50,35,.42);border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:10px 15px;backdrop-filter:blur(7px);display:none}
+  #objective .act{font-size:11px;letter-spacing:.28em;color:#ffe27a;font-weight:800}
+  #objective .text{font-size:16px;font-weight:700;margin-top:3px;line-height:1.45}
+  #objective .sub{font-size:12px;opacity:.92;margin-top:2px}
+  #dialogue{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(760px,92vw);z-index:12;background:rgba(24,44,34,.78);border:1.5px solid rgba(255,255,255,.55);border-radius:20px;color:#fff;padding:18px 24px 14px;backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(0,0,0,.35);display:none;cursor:pointer}
+  #dialogue .name{color:#ffe27a;font-weight:900;letter-spacing:.12em;font-size:15px}
+  #dialogue .line{font-size:19px;line-height:1.65;margin-top:6px;min-height:56px}
+  #dialogue .foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.9}
+  #dialogue button{cursor:pointer;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:4px 14px;font-family:inherit}
+  #actCard{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .7s;text-shadow:0 4px 26px rgba(0,0,0,.55)}
+  #actCard .no{letter-spacing:.5em;font-size:14px;color:#ffe27a;font-weight:800}
+  #actCard .name{font-size:min(46px,9vw);font-weight:900;letter-spacing:.14em;margin-top:10px}
+  #ending{background:linear-gradient(180deg,rgba(70,40,90,.22),rgba(30,60,40,.5));z-index:16}
+  #ending .card{background:rgba(255,252,240,.96);color:#3d4a2e;border-radius:22px;padding:30px 38px;max-width:min(620px,92vw);box-shadow:0 24px 70px rgba(0,0,0,.4);transform:rotate(-1deg)}
+  #ending h2{font-size:30px;letter-spacing:.1em}
+  #ending .letter{margin:16px 0;font-size:16px;line-height:1.9;text-align:left;background:#fff8e2;border:1px dashed #d9b45b;border-radius:14px;padding:16px 20px}
+  #ending .stats{display:flex;gap:22px;justify-content:center;font-weight:800;flex-wrap:wrap}
+  #ending .grade{font-size:44px;color:#e08a00}
+  #ending .btns{margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  #ending button{cursor:pointer;border:none;font-family:inherit;font-size:15px;font-weight:800;padding:12px 28px;border-radius:999px;background:#2c6e3e;color:#fff}
+  #ending button.ghost{background:#e8e2cf;color:#3d4a2e}
+  #interactBtn{position:fixed;right:22px;bottom:170px;z-index:8;display:none;cursor:pointer;border:1.5px solid rgba(255,255,255,.7);background:rgba(224,138,0,.88);color:#fff;font-family:inherit;font-weight:900;font-size:16px;border-radius:999px;padding:14px 24px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  @media (max-width:640px){#dialogue{bottom:150px}#dialogue .line{font-size:16px}#objective{top:128px}}
   @media (pointer:coarse){#touch{display:flex}#hint{display:none}}
 </style>
 <script type="importmap">
@@ -76,6 +103,17 @@
   <div id="boostWrap"><div id="boostBar"></div></div>
 </div>
 <div class="hud" id="toast">+1 金色種子</div>
+<div class="hud" id="objective"><div class="act" id="objAct"></div><div class="text" id="objText"></div><div class="sub" id="objSub"></div></div>
+<div id="dialogue"><div class="name" id="dlgName"></div><div class="line" id="dlgLine"></div><div class="foot"><button id="dlgSkip">跳過 ≫</button><span>點擊 / 空白鍵 繼續 ▸</span></div></div>
+<div id="actCard"><div class="no" id="actNo"></div><div class="name" id="actName"></div></div>
+<button id="interactBtn">互動 E</button>
+<div class="overlay hidden" id="ending"><div class="card">
+  <div style="letter-spacing:.4em;font-size:12px;color:#b07d10;font-weight:800">THE LETTER ARRIVED</div>
+  <h2>信，送到了 🌻</h2>
+  <div class="letter">「老朋友：今年的向日葵開得比我們年輕時還盛。城堡的窗邊，給我留一個位置。等花開滿山坡，我帶著孫女，騎車去看你。—— 阿葵」</div>
+  <div class="stats"><span>用時 <span id="endTime"></span></span><span>金色種子 <span id="endSeeds"></span></span><span>評級 <span class="grade" id="endGrade"></span></span></div>
+  <div class="btns"><button id="endFree">黃昏自由騎行</button><button id="endReplay" class="ghost">重玩故事</button></div>
+</div></div>
 <div class="hud" id="hint"><b>W</b> 踩踏　<b>S</b> 煞車　<b>A / D</b> 轉向　<b>Shift</b> 加速　<b>空白鍵</b> 車鈴　拖曳滑鼠環顧</div>
 <div class="topbtns">
   <button id="qualityBtn">畫質：高</button>
@@ -85,7 +123,7 @@
 </div>
 <div class="overlay hidden" id="pause">
   <h2>暫停休息</h2>
-  <div class="btns"><button id="resumeBtn">繼續騎行</button><button id="restartBtn" class="ghost">重新開始</button></div>
+  <div class="btns"><button id="resumeBtn">繼續騎行</button><button id="restartBtn" class="ghost">重玩本幕</button><button id="menuBtn" class="ghost">回主選單</button></div>
 </div>
 <div id="touch">
   <div class="tgroup"><div class="tbtn" id="tLeft">◀</div><div class="tbtn" id="tRight">▶</div></div>
@@ -94,9 +132,9 @@
 <div class="overlay" id="start">
   <h1>向日葵單車之旅</h1>
   <div class="en">SUNFLOWER CYCLING</div>
-  <div class="desc">穿過無盡的向日葵花田與翠綠丘陵<br>沿著電線桿的土路，騎向天空中的浮空城堡<br>收集路上的金色種子，紅斗篷會隨風飛揚</div>
+  <div class="desc">《送給城堡的信》奶奶託你把一封信，騎車送到漂浮城堡<br>穿過花田、峽谷與暴風雨——雨過天晴時，向日葵會為你開花</div>
   <div class="keys"><span><b>W / ↑</b> 踩踏</span><span><b>S / ↓</b> 煞車</span><span><b>A D / ← →</b> 轉向</span><span><b>Shift</b> 衝刺</span><span><b>空白鍵</b> 車鈴</span><span><b>拖曳</b> 環顧</span><span><b>Esc</b> 暫停</span></div>
-  <div class="go">點擊開始騎行</div>
+  <div id="menuBtns"><button id="btnStory">📮 開始故事</button><button id="btnContinue" class="ghost">繼續故事</button><button id="btnFree" class="ghost">自由騎行</button></div>
 </div>
 <div class="overlay" id="loading"><div class="flower">🌻</div><p>花田生長中…</p></div>
 
@@ -143,18 +181,16 @@ const sky = new THREE.Mesh(
   new THREE.SphereGeometry(760, 24, 16),
   new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite:false, fog:false,
-    uniforms:{},
+    uniforms:{uZen:{value:new THREE.Color(0.16,0.46,0.85)},uMid:{value:new THREE.Color(0.45,0.74,0.96)},uHor:{value:new THREE.Color(0.88,0.96,0.98)},uSunI:{value:1}},
     vertexShader:`varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader:`varying vec3 vP;
+    fragmentShader:`varying vec3 vP; uniform vec3 uZen; uniform vec3 uMid; uniform vec3 uHor; uniform float uSunI;
       void main(){
         float h = normalize(vP).y;
-        vec3 zen = vec3(0.16,0.46,0.85);
-        vec3 mid = vec3(0.45,0.74,0.96);
-        vec3 hor = vec3(0.88,0.96,0.98);
+        vec3 zen = uZen; vec3 mid = uMid; vec3 hor = uHor;
         vec3 c = h>0.18 ? mix(mid,zen,smoothstep(0.18,0.75,h)) : mix(hor,mid,smoothstep(-0.06,0.18,h));
         vec3 sd = normalize(vec3(0.52,0.74,0.32));
         float s = max(dot(normalize(vP),sd),0.0);
-        c += vec3(1.0,0.82,0.5)*pow(s,90.0)*0.85 + vec3(1.0,0.9,0.65)*pow(s,7.0)*0.16;
+        c += (vec3(1.0,0.82,0.5)*pow(s,90.0)*0.85 + vec3(1.0,0.9,0.65)*pow(s,7.0)*0.16)*uSunI;
         gl_FragColor = vec4(c,1.0);
       }`
   })
@@ -1800,13 +1836,13 @@ function birdChirp(){
 let bgm=null, bgmPlaying=false, bgmFailed=false, bgmFade=null;
 const BGM_TRACKS=['bgm.mp3','bgm2.mp3']; let bgmIdx=0;
 function bgmNext(){ if(!bgm) return; bgmIdx=(bgmIdx+1)%BGM_TRACKS.length; bgm.src=BGM_TRACKS[bgmIdx]; bgm.volume=bgmTargetVolume(); bgm.play().then(()=>{bgmPlaying=true;}).catch(()=>{}); }
-function bgmTargetVolume(){ return (document.getElementById('bgmVol').value/100)*0.85; }
+function bgmTargetVolume(){ return (document.getElementById('bgmVol').value/100)*0.85*(typeof bgmDuck!=='undefined'?bgmDuck:1); }
 function startBGM(){
   if(bgmFailed||bgmPlaying) return;
   if(!bgm){
     bgm=new Audio();
     bgm.loop=false; bgm.preload='auto'; bgm.volume=0;
-    bgm.addEventListener('ended',bgmNext);
+    bgm.addEventListener('ended',()=>{ if(typeof story!=='undefined'&&story.mode==='story'){ bgm.currentTime=0; bgm.play().catch(()=>{}); } else bgmNext(); });
     bgm.addEventListener('error',()=>{ bgmFailed=true; bgmPlaying=false;
       document.getElementById('bgmInd').classList.remove('on'); },true);
     bgm.addEventListener('canplaythrough',()=>{
@@ -1823,7 +1859,7 @@ function startBGM(){
         fade();
       }).catch(()=>{ /* 自動播放被擋：等下一次互動 */ });
     },{once:true});
-    bgm.src='bgm.mp3';
+    bgm.src=BGM_TRACKS[bgmIdx];
   }else if(bgm.readyState>=3&&!muted){
     bgm.play().then(()=>{ bgmPlaying=true; document.getElementById('bgmInd').classList.add('on'); }).catch(()=>{});
   }
@@ -1843,9 +1879,10 @@ let started=false, paused=false;
 addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
   keys[e.code]=true;
-  if(e.code==='Space'&&started&&!paused&&!e.repeat) ringBell();
+  if(dialogueOpen&&(e.code==='Space'||e.code==='Enter')&&!e.repeat){ nextLine(); return; }
+  if(e.code==='KeyE'&&story.interact&&!e.repeat) story.interact();
+  if(e.code==='Space'&&started&&!paused&&!dialogueOpen&&!e.repeat) ringBell();
   if((e.code==='Escape'||e.code==='KeyP')&&started) togglePause();
-  if(!started&&(e.code==='Enter'||e.code==='Space'||e.code==='KeyW')) startGame();
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 const touchState={left:false,right:false,pedal:false,brake:false};
@@ -1883,14 +1920,10 @@ function showToast(text){
   t.style.opacity='1'; t.style.transform='translate(-50%,-12px)';
   toastTimer=1.15;
 }
-function startGame(){
-  if(started) return;
-  started=true;
-  initAudio();
-  startBGM();
-  el('start').classList.add('hidden');
-}
-el('start').addEventListener('click',startGame);
+function startGame(){ startFree(false); }
+el('btnStory').addEventListener('click',e=>{ e.stopPropagation(); startStory(1); });
+el('btnContinue').addEventListener('click',e=>{ e.stopPropagation(); const sv=readSave(); if(sv) startStory(clamp(sv.act,1,4),true); });
+el('btnFree').addEventListener('click',e=>{ e.stopPropagation(); startFree(false); });
 function togglePause(force){
   if(!started) return;
   paused=force!==undefined?force:!paused;
@@ -1900,17 +1933,12 @@ function togglePause(force){
 el('pauseBtn').addEventListener('click',()=>togglePause());
 el('resumeBtn').addEventListener('click',()=>togglePause(false));
 el('restartBtn').addEventListener('click',()=>{
-  heading=0; speed=0; score=0; distance=0; elapsed=0; boostMeter=1; steerSmooth=0;
-  playerPos.set(pathX(0),0,0);
-  playerPos.y=terrainHeight(playerPos.x,playerPos.z);
-  camPos.set(playerPos.x+3,playerPos.y+3.4,playerPos.z+10.5);
-  rings.forEach((g,i)=>placeRing(g,-36-i*30));
-  poles.forEach((p,i)=>{ p.z=24-i*POLE_GAP; placePole(p); });
-  recyclePoles.done=false;
-  terSnapX=1e9; pathBuiltZ=1e9;
   togglePause(false);
+  if(story.mode==='story') startStory(story.act,true);
+  else startFree(weatherName==='golden');
   showToast('重新出發');
 });
+el('menuBtn').addEventListener('click',()=>{ location.href=location.pathname; });
 el('muteBtn').addEventListener('click',e=>{
   e.stopPropagation();
   muted=!muted;
@@ -1936,6 +1964,516 @@ el('qualityBtn').addEventListener('click',e=>{
   el('grain').style.display=qualityHigh?'':'none';
 });
 
+
+/* ================= 故事模式《送給城堡的信》起承轉合 ================= */
+const SAVE_KEY='sunflower-story-save-v1';
+const story={mode:'menu',act:1,step:0,entered:false,stepDist:0,stepScore:0,flowers:0,gates:0,
+  timer:0,capeLost:false,planted:false,ended:false,interact:null,prevSpace:false,gust:0};
+let dialogueOpen=false, dlgQueue=[], dlgCb=null, endingOpen=false;
+let bgmDuck=1;
+const ACT_NAMES={1:['起 · 第一幕','出發的信'],2:['承 · 第二幕','花田與峽谷'],3:['轉 · 第三幕','暴風雨'],4:['合 · 第四幕','雨過天晴']};
+
+/* ---- 天氣/光影狀態機 ---- */
+const WEATHERS={
+  day:{zen:[0.16,0.46,0.85],mid:[0.45,0.74,0.96],hor:[0.88,0.96,0.98],sun:2.85,sunCol:0xfff1cf,hemi:0.82,fog:0xd9eef2,fogNear:95,fogFar:365,exp:1.16,rain:0,sunI:1,cloud:0xffffff},
+  storm:{zen:[0.13,0.17,0.26],mid:[0.28,0.34,0.44],hor:[0.52,0.58,0.62],sun:0.85,sunCol:0xbcc8d8,hemi:0.42,fog:0x5d6a72,fogNear:38,fogFar:190,exp:0.92,rain:0.75,sunI:0.08,cloud:0x8a97a3},
+  golden:{zen:[0.24,0.38,0.78],mid:[0.85,0.55,0.55],hor:[1.0,0.78,0.52],sun:2.5,sunCol:0xffb36b,hemi:0.62,fog:0xf2c9a0,fogNear:80,fogFar:340,exp:1.12,rain:0,sunI:1.25,cloud:0xffd9c2},
+};
+let weatherName='day', weatherTarget=WEATHERS.day;
+const weatherCur={zen:new THREE.Color(...WEATHERS.day.zen),mid:new THREE.Color(...WEATHERS.day.mid),hor:new THREE.Color(...WEATHERS.day.hor),
+  sun:2.85,sunCol:new THREE.Color(0xfff1cf),hemi:0.82,fog:new THREE.Color(0xd9eef2),fogNear:95,fogFar:365,exp:1.16,rain:0,sunI:1,cloud:new THREE.Color(0xffffff)};
+function setWeather(name){ weatherName=name; weatherTarget=WEATHERS[name];
+  const W=weatherTarget,_c=new THREE.Color();
+  weatherCur.zen.lerp(_c.setRGB(...W.zen),0.55); weatherCur.mid.lerp(_c.setRGB(...W.mid),0.55); weatherCur.hor.lerp(_c.setRGB(...W.hor),0.55);
+  weatherCur.sunCol.lerp(_c.set(W.sunCol),0.55); weatherCur.fog.lerp(_c.set(W.fog),0.55); weatherCur.cloud.lerp(_c.set(W.cloud),0.55);
+  for(const k of ['sun','hemi','fogNear','fogFar','exp','rain','sunI']) weatherCur[k]=lerp(weatherCur[k],W[k],0.55);
+}
+const _wc=new THREE.Color();
+function updateWeather(dt){
+  const t=1-Math.exp(-dt*0.95), W=weatherTarget;
+  weatherCur.zen.lerp(_wc.setRGB(...W.zen),t); weatherCur.mid.lerp(_wc.setRGB(...W.mid),t); weatherCur.hor.lerp(_wc.setRGB(...W.hor),t);
+  weatherCur.sunCol.lerp(_wc.set(W.sunCol),t); weatherCur.fog.lerp(_wc.set(W.fog),t); weatherCur.cloud.lerp(_wc.set(W.cloud),t);
+  for(const k of ['sun','hemi','fogNear','fogFar','exp','rain','sunI']) weatherCur[k]=lerp(weatherCur[k],W[k],t);
+  sky.material.uniforms.uZen.value.copy(weatherCur.zen);
+  sky.material.uniforms.uMid.value.copy(weatherCur.mid);
+  sky.material.uniforms.uHor.value.copy(weatherCur.hor);
+  sky.material.uniforms.uSunI.value=weatherCur.sunI;
+  sun.intensity=weatherCur.sun; sun.color.copy(weatherCur.sunCol);
+  hemi.intensity=weatherCur.hemi;
+  scene.fog.color.copy(weatherCur.fog); scene.fog.near=weatherCur.fogNear; scene.fog.far=weatherCur.fogFar;
+  renderer.toneMappingExposure=weatherCur.exp;
+  sunSprite.material.opacity=clamp(weatherCur.sunI,0,1);
+  for(const c of clouds) c.material.color.copy(weatherCur.cloud);
+  rainPoints.material.opacity=weatherCur.rain;
+  rainPoints.visible=weatherCur.rain>0.02;
+  if(rainPoints.visible){
+    const arr=rainPoints.geometry.attributes.position.array;
+    for(let i=0;i<RAIN_N;i++){
+      rainData[i].y-=dt*26; rainData[i].x+=dt*7;
+      if(rainData[i].y<0){ rainData[i].y=rand(16,24); rainData[i].x=rand(-34,34); rainData[i].z=rand(-46,16); }
+      arr[i*3]=playerPos.x+rainData[i].x; arr[i*3+1]=playerPos.y+rainData[i].y; arr[i*3+2]=playerPos.z+rainData[i].z;
+    }
+    rainPoints.geometry.attributes.position.needsUpdate=true;
+  }
+  rainbow.visible=rainbowOn;
+  if(rainbowOn){
+    rainbow.position.set(playerPos.x+26,playerPos.y-4,playerPos.z-150);
+    rainbow.rotation.y=0.25;
+  }
+}
+/* 雨 */
+const RAIN_N=900, rainData=[];
+const rainPoints=(()=>{ 
+  const geo=new THREE.BufferGeometry(); const pos=new Float32Array(RAIN_N*3);
+  for(let i=0;i<RAIN_N;i++){ rainData.push({x:rand(-34,34),y:rand(0,24),z:rand(-46,16)}); }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xcfe4f2,size:0.14,transparent:true,opacity:0,depthWrite:false}));
+  pts.frustumCulled=false; scene.add(pts); return pts;
+})();
+/* 彩虹 */
+let rainbowOn=false;
+const rainbow=new THREE.Group();
+[0xff5a5a,0xffa53d,0xffe14d,0x62d96b,0x4da3ff,0x9a6bff].forEach((c,i)=>{
+  const arc=new THREE.Mesh(new THREE.TorusGeometry(58-i*2.1,1.05,8,64,Math.PI),
+    new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.34,depthWrite:false,fog:false}));
+  rainbow.add(arc);
+});
+rainbow.visible=false; scene.add(rainbow);
+
+/* ---- 故事物件：信標 / NPC / 檢查點 ---- */
+function spawnAhead(obj,distAhead,side=0){
+  const z=playerPos.z-distAhead, x=pathX(z)+side;
+  obj.position.set(x,terrainHeight(x,z),z);
+  obj.visible=true;
+  return obj;
+}
+const beacon=new THREE.Group();
+{
+  const pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.9,26,18,1,true),
+    new THREE.MeshBasicMaterial({color:0xffd83d,transparent:true,opacity:0.28,depthWrite:false,side:THREE.DoubleSide}));
+  pillar.position.y=13; beacon.add(pillar);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.12,10,40),
+    new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0.9}));
+  ring.rotation.x=Math.PI/2; ring.position.y=0.25; beacon.add(ring); beacon.userData.ring=ring;
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture('rgba(255,240,180,0.95)','rgba(255,200,80,0.35)'),transparent:true,depthWrite:false}));
+  glow.scale.set(7,7,1); glow.position.y=3; beacon.add(glow);
+}
+beacon.visible=false; scene.add(beacon);
+function setBeacon(distAhead,side=0){ spawnAhead(beacon,distAhead,side); }
+function distTo(obj){ const dx=obj.position.x-playerPos.x,dz=obj.position.z-playerPos.z; return Math.hypot(dx,dz); }
+
+function makePerson({skin=0xf2c49b,shirt=0x4a7fb5,pants=0x5a4a38,hat=0xe8d28a,hair=0xdddddd}={}){
+  const g=new THREE.Group();
+  const legL=new THREE.Mesh(new THREE.CapsuleGeometry(0.11,0.55,4,10),mat(pants,0.85)); legL.position.set(-0.14,0.45,0);
+  const legR=legL.clone(); legR.position.x=0.14;
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.27,0.55,6,14),mat(shirt,0.85)); torso.position.y=1.12;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,20,16),mat(skin,0.65)); head.position.y=1.78;
+  const hairM=new THREE.Mesh(new THREE.SphereGeometry(0.255,20,12,0,Math.PI*2,0,Math.PI*0.45),mat(hair,0.95)); hairM.position.y=1.82;
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.44,0.04,24),mat(hat,0.9)); brim.position.y=1.94;
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.27,0.2,20),mat(hat,0.9)); crown.position.y=2.04;
+  const armL=new THREE.Group(); armL.position.set(-0.34,1.38,0);
+  const armLm=new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.5,4,10),mat(shirt,0.85)); armLm.position.y=-0.32; armL.add(armLm);
+  const armR=armL.clone(); armR.position.x=0.34;
+  const eyeM=mat(0x2a2018,0.4);
+  for(const sx of [-1,1]){ const e=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8),eyeM); e.position.set(sx*0.085,1.8,0.22); g.add(e); }
+  g.add(legL,legR,torso,head,hairM,brim,crown,armL,armR);
+  g.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+  g.userData={armL,armR,head};
+  g.visible=false; scene.add(g);
+  return g;
+}
+const farmer=makePerson({shirt:0x7a9a4a,pants:0x6b5136,hat:0xe8d28a,hair:0x8a8a8a});
+const keeper=makePerson({shirt:0x6a4a8a,pants:0x3a3a52,hat:0x4a3a6a,hair:0xf0f0f0});
+const granny=makePerson({shirt:0xc46a8a,pants:0x7a5a6a,hat:0xf2e2c8,hair:0xffffff});
+/* 旅行貓 */
+const cat=new THREE.Group();
+{
+  const fur=mat(0xe8933d,0.9), cream=mat(0xfff2dd,0.9);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.2,0.34,6,14),fur); body.rotation.x=Math.PI/2; body.position.y=0.34;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,18,14),fur); head.position.set(0,0.52,0.34);
+  const muzzle=new THREE.Mesh(new THREE.SphereGeometry(0.11,14,10),cream); muzzle.position.set(0,0.46,0.5); muzzle.scale.set(1.15,0.7,0.7);
+  cat.add(body,head,muzzle);
+  for(const sx of [-1,1]){
+    const ear=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.2,10),fur); ear.position.set(sx*0.12,0.72,0.32); ear.rotation.z=-sx*0.25; cat.add(ear);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.032,8,8),mat(0x223311,0.3)); eye.position.set(sx*0.08,0.56,0.52); cat.add(eye);
+    for(const zz of [0.22,-0.24]){ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(0.055,0.2,4,8),fur); leg.position.set(sx*0.13,0.16,zz); cat.add(leg); }
+  }
+  const tail=new THREE.Mesh(new THREE.CapsuleGeometry(0.05,0.42,4,8),fur);
+  tail.position.set(0.16,0.55,-0.42); tail.rotation.x=-0.8; cat.add(tail); cat.userData.tail=tail;
+  const scarf=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.055,8,20),mat(0x3d8ab5,0.85));
+  scarf.rotation.x=Math.PI/2.3; scarf.position.set(0,0.44,0.3); cat.add(scarf);
+  cat.traverse(o=>{ if(o.isMesh)o.castShadow=true; });
+  cat.visible=false; scene.add(cat);
+}
+/* 風車檢查點 */
+const windmill=new THREE.Group();
+{
+  const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.7,7.5,12),mat(0xf2e8d5,0.85)); tower.position.y=3.75;
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(1.6,1.8,12),mat(0xb5523d,0.8)); roof.position.y=8.3;
+  windmill.add(tower,roof);
+  const blades=new THREE.Group(); blades.position.set(0,7.4,1.35);
+  for(let i=0;i<4;i++){
+    const b=new THREE.Mesh(new THREE.BoxGeometry(0.55,3.6,0.06),mat(0xfff6e0,0.8));
+    b.position.y=1.9; const holder=new THREE.Group(); holder.rotation.z=i*Math.PI/2; holder.add(b); blades.add(holder);
+  }
+  windmill.add(blades); windmill.userData.blades=blades;
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.7,0.1),mat(0x8a6238,0.85)); sign.position.set(0,1.5,1.8); windmill.add(sign);
+  windmill.traverse(o=>{ if(o.isMesh)o.castShadow=true; });
+  windmill.visible=false; scene.add(windmill);
+}
+/* 避雨小屋＋大樹 */
+const shelter=new THREE.Group();
+{
+  const hut=new THREE.Mesh(new THREE.BoxGeometry(4.2,2.8,3.6),mat(0xa97a4e,0.9)); hut.position.y=1.4;
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.6,1.9,4),mat(0x6e4a2e,0.9)); roof.position.y=3.7; roof.rotation.y=Math.PI/4; roof.scale.z=0.82;
+  const door=new THREE.Mesh(new THREE.BoxGeometry(0.95,1.9,0.08),mat(0x5e3d22,0.9)); door.position.set(0,0.95,1.84);
+  const win=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.08),
+    new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa33,emissiveIntensity:1.6}));
+  win.position.set(1.3,1.7,1.84);
+  shelter.add(hut,roof,door,win);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.55,4.6,10),mat(0x6e4a2e,0.95));
+  trunk.position.set(-4.2,2.3,0.4); shelter.add(trunk);
+  for(let i=0;i<7;i++){
+    const leaf=new THREE.Mesh(new THREE.SphereGeometry(rand(1.3,2.1),12,10),mat(i%2?0x4e8a3d:0x5da34a,0.95));
+    leaf.position.set(-4.2+rand(-1.6,1.6),5.2+rand(-0.7,1.1),0.4+rand(-1.4,1.4)); shelter.add(leaf);
+  }
+  shelter.traverse(o=>{ if(o.isMesh)o.castShadow=true; });
+  shelter.visible=false; scene.add(shelter);
+}
+/* 峽谷光環門 */
+const gates=[];
+for(let i=0;i<4;i++){
+  const g=new THREE.Mesh(new THREE.TorusGeometry(3.1,0.16,12,44),
+    new THREE.MeshStandardMaterial({color:0x7fe8ff,emissive:0x22bbee,emissiveIntensity:1.5,roughness:0.25}));
+  g.visible=false; scene.add(g); gates.push(g);
+}
+/* 野花收集物 */
+const flowerPickups=[];
+for(let i=0;i<5;i++){
+  const g=new THREE.Group();
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.8,8),mat(0x4e8a3d,0.9)); stem.position.y=0.4; g.add(stem);
+  const cols=[0xff7fb0,0xffd83d,0xb58aff,0xff9d5c,0xffffff];
+  for(let k=0;k<6;k++){
+    const petal=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),mat(cols[i],0.7));
+    petal.scale.set(1,0.35,0.6);
+    petal.position.set(Math.cos(k/6*6.28)*0.2,0.86,Math.sin(k/6*6.28)*0.2); g.add(petal);
+  }
+  const center=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8),mat(0xffb81f,0.6)); center.position.y=0.9; g.add(center);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture('rgba(255,230,200,0.9)','rgba(255,180,220,0.3)'),transparent:true,depthWrite:false}));
+  glow.scale.set(2.2,2.2,1); glow.position.y=0.9; g.add(glow);
+  g.visible=false; scene.add(g); flowerPickups.push(g);
+}
+/* 飛走的斗篷 */
+const flyingCape=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.3,10,12),
+  new THREE.MeshStandardMaterial({color:0xcf2a2a,roughness:0.85,side:THREE.DoubleSide}));
+flyingCape.visible=false; flyingCape.castShadow=true; scene.add(flyingCape);
+/* 結尾開花 */
+const bloomGroup=new THREE.Group(); bloomGroup.visible=false; scene.add(bloomGroup);
+const bloomFlowers=[];
+for(let i=0;i<26;i++){
+  const g=new THREE.Group();
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.05,1.5,8),mat(0x4e8a3d,0.9)); stem.position.y=0.75; g.add(stem);
+  const head=new THREE.Group(); head.position.y=1.6;
+  for(let k=0;k<12;k++){
+    const petal=new THREE.Mesh(new THREE.SphereGeometry(0.17,8,6),mat(0xffc81f,0.65));
+    petal.scale.set(0.55,1.5,0.22);
+    const a=k/12*Math.PI*2;
+    petal.position.set(Math.cos(a)*0.3,Math.sin(a)*0.3,0); petal.rotation.z=a-Math.PI/2; head.add(petal);
+  }
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(0.24,20),mat(0x6b4423,0.9)); disc.position.z=0.05; head.add(disc);
+  g.add(head);
+  const a=i/26*Math.PI*2, r=2.2+(i%3)*1.5;
+  g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+  g.scale.setScalar(0.01); g.userData.delay=i*0.07;
+  bloomGroup.add(g); bloomFlowers.push(g);
+}
+let bloomT=-1;
+
+/* ---- 對話 / 目標 / 幕卡 ---- */
+function setObjective(text,sub=''){
+  el('objective').style.display=story.mode==='story'?'block':'none';
+  el('objAct').textContent=ACT_NAMES[story.act][0]+'・'+ACT_NAMES[story.act][1];
+  el('objText').textContent=text; el('objSub').textContent=sub;
+}
+function showActCard(act){
+  el('actNo').textContent=ACT_NAMES[act][0];
+  el('actName').textContent=ACT_NAMES[act][1];
+  const c=el('actCard'); c.style.opacity='1';
+  setTimeout(()=>{ c.style.opacity='0'; },2400);
+}
+function say(lines,cb){
+  dlgQueue=lines.slice(); dlgCb=cb||null; dialogueOpen=true;
+  el('dialogue').style.display='block'; nextLine(true);
+}
+function nextLine(first=false){
+  if(!first) dlgQueue.shift();
+  if(!dlgQueue.length){ endDialogue(); return; }
+  el('dlgName').textContent=dlgQueue[0][0];
+  el('dlgLine').textContent=dlgQueue[0][1];
+}
+function endDialogue(){
+  dialogueOpen=false; el('dialogue').style.display='none'; dlgQueue=[];
+  const cb=dlgCb; dlgCb=null; if(cb) cb();
+}
+el('dialogue').addEventListener('click',()=>{ if(dialogueOpen) nextLine(); });
+el('dlgSkip').addEventListener('click',e=>{ e.stopPropagation(); if(dialogueOpen) endDialogue(); });
+function setInteract(label,cb){
+  story.interact=cb;
+  const b=el('interactBtn');
+  if(cb){ b.textContent=label; b.style.display='block'; } else b.style.display='none';
+}
+el('interactBtn').addEventListener('click',e=>{ e.stopPropagation(); if(story.interact) story.interact(); });
+
+/* ---- BGM 情境 ---- */
+function setStoryBGM(idx,duck=1){
+  bgmDuck=duck;
+  if(bgmIdx!==idx){
+    bgmIdx=idx;
+    if(bgm){ bgm.src=BGM_TRACKS[idx]; bgm.volume=0; }
+  }
+  if(bgm&&started&&!muted){
+    bgm.play().then(()=>{ bgmPlaying=true; el('bgmInd').classList.add('on');
+      const t0=performance.now();
+      const fade=()=>{ const k=Math.min(1,(performance.now()-t0)/1800);
+        if(bgm) bgm.volume=bgmTargetVolume()*k;
+        if(k<1) requestAnimationFrame(fade); };
+      fade();
+    }).catch(()=>{});
+  }
+}
+
+/* ---- 存檔 ---- */
+function saveStory(){
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify({act:story.act,score,elapsed:Math.round(elapsed)})); }catch(e){}
+  refreshContinueBtn();
+}
+function readSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){ return null; } }
+function refreshContinueBtn(){
+  const sv=readSave();
+  el('btnContinue').disabled=!sv;
+  el('btnContinue').textContent=sv?('繼續故事 · '+ACT_NAMES[clamp(sv.act,1,4)][1]):'繼續故事（無存檔）';
+}
+
+/* ---- 流程 ---- */
+function resetRide(){
+  heading=0; speed=0; steerSmooth=0; boostMeter=1;
+  playerPos.set(pathX(0),0,0); playerPos.y=terrainHeight(playerPos.x,playerPos.z);
+  camPos.set(playerPos.x+3,playerPos.y+3.4,playerPos.z+10.5);
+  rings.forEach((g,i)=>placeRing(g,-36-i*30));
+  poles.forEach((p,i)=>{ p.z=24-i*POLE_GAP; placePole(p); });
+  terSnapX=1e9; pathBuiltZ=1e9;
+  cape.visible=true; flyingCape.visible=false; rainbowOn=false; bloomT=-1; bloomGroup.visible=false;
+  for(const o of [farmer,keeper,granny,cat,windmill,shelter,beacon]) o.visible=false;
+  gates.forEach(g=>g.visible=false); flowerPickups.forEach(g=>g.visible=false);
+  setInteract(null,null);
+}
+function startStory(act=1,continuing=false){
+  story.mode='story'; story.act=act; story.step=0; story.entered=false; story.ended=false;
+  story.flowers=0; story.gates=0; story.capeLost=false; story.planted=false;
+  resetRide();
+  if(!continuing&&act===1){ score=0; distance=0; elapsed=0; }
+  if(continuing){ const sv=readSave(); if(sv){ score=sv.score||0; elapsed=sv.elapsed||0; } }
+  if(act>=2&&score<5) score=5;
+  if(act>=3&&score<10) score=10;
+  beginPlay();
+  startAct(act);
+}
+function startFree(golden=false){
+  story.mode='free'; resetRide(); score=0; distance=0; elapsed=0;
+  el('objective').style.display='none';
+  setWeather(golden?'golden':'day'); rainbowOn=golden;
+  setStoryBGM(golden?1:0,1);
+  beginPlay();
+  showToast(golden?'黃昏自由騎行 🌻':'自由騎行');
+}
+function beginPlay(){
+  if(!started){ started=true; initAudio(); }
+  el('start').classList.add('hidden');
+  el('ending').classList.add('hidden'); endingOpen=false;
+  startBGM();
+}
+function startAct(act){
+  story.act=act; story.step=0; story.entered=false; story.stepDist=distance; story.stepScore=score;
+  saveStory(); showActCard(act); setObjective(['','奶奶的信，送往漂浮城堡','穿過花田與峽谷','暴風雨來了！','雨過天晴，最後一段路'][act],'');
+  if(act===1){ setWeather('day'); setStoryBGM(0,1); }
+  if(act===2){ setWeather('day'); setStoryBGM(0,1); }
+  if(act===3){ setWeather('storm'); setStoryBGM(1,0.45); }
+  if(act===4){ setWeather('golden'); setStoryBGM(1,1); rainbowOn=true; }
+}
+function nextStep(){
+  story.step++; story.entered=false; story.stepDist=distance; story.stepScore=score;
+}
+function showEnding(){
+  story.ended=true; endingOpen=true; dialogueOpen=false; el('dialogue').style.display='none'; setInteract(null,null);
+  el('endTime').textContent=fmtTime(elapsed);
+  el('endSeeds').textContent=score+' 顆';
+  el('endGrade').textContent=(elapsed<420&&score>=14)?'S':(elapsed<600&&score>=11)?'A':'B';
+  el('ending').classList.remove('hidden');
+  el('objective').style.display='none'; beacon.visible=false;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  refreshContinueBtn();
+}
+el('endFree').addEventListener('click',()=>startFree(true));
+el('endReplay').addEventListener('click',()=>startStory(1));
+
+
+window.__storyTest={story,skipDialogue:()=>{if(dialogueOpen)endDialogue();},
+  addDistance:v=>{distance+=v;},addScore:v=>{score+=v;},
+  get:()=>({act:story.act,step:story.step,mode:story.mode,score,distance:Math.round(distance),weather:weatherName,capeLost:story.capeLost,flowers:story.flowers,gates:story.gates})};
+
+/* ---- 每幕邏輯（由主迴圈呼叫） ---- */
+function updateStory(dt){
+  /* NPC 動畫 */
+  const wave=Math.sin(simT*6)*0.7;
+  if(farmer.visible){ farmer.userData.armR.rotation.z=-2.4+wave*0.35; farmer.lookAt(playerPos.x,farmer.position.y,playerPos.z); }
+  if(keeper.visible){ keeper.userData.armR.rotation.z=-0.4+Math.sin(simT*2)*0.15; keeper.lookAt(playerPos.x,keeper.position.y,playerPos.z); }
+  if(granny.visible){ granny.userData.armR.rotation.z=-2.2+wave*0.3; granny.lookAt(playerPos.x,granny.position.y,playerPos.z); }
+  if(cat.visible){ cat.userData.tail.rotation.z=Math.sin(simT*3.2)*0.4; cat.lookAt(playerPos.x,cat.position.y,playerPos.z); }
+  if(windmill.visible) windmill.userData.blades.rotation.z+=dt*(weatherName==='storm'?2.6:0.7);
+  if(beacon.visible){ beacon.userData.ring.scale.setScalar(1+Math.sin(simT*3.4)*0.12); beacon.rotation.y+=dt*0.8; }
+  for(const g of gates) if(g.visible) g.rotation.z+=dt*0.9;
+  for(const g of flowerPickups) if(g.visible){ g.rotation.y+=dt*2.4; g.position.y=terrainHeight(g.position.x,g.position.z)+Math.sin(simT*3+g.position.z)*0.1; }
+  if(bloomT>=0){
+    bloomT+=dt;
+    for(const f of bloomFlowers){
+      const k=clamp((bloomT-f.userData.delay)/1.1,0,1);
+      const e=1-Math.pow(1-k,3);
+      f.scale.setScalar(Math.max(0.01,e*(1+Math.sin(simT*2+f.position.x)*0.04)));
+    }
+  }
+  if(story.mode!=='story'||dialogueOpen||endingOpen) return;
+  const travelled=distance-story.stepDist;
+  const spaceEdge=!!keys.Space&&!story.prevSpace;
+  story.prevSpace=!!keys.Space;
+  const A=story.act,S=story.step;
+  const enter=fn=>{ if(!story.entered){ story.entered=true; fn(); } };
+
+  if(A===1){
+    if(S===0) enter(()=>{ spawnAhead(granny,7,3.2); granny.rotation.y=Math.PI;
+      say([['奶奶','孩子，這封信……幫我送到漂浮城堡，交給守城的老朋友。'],
+           ['你','城堡在天上耶！我騎單車怎麼送得到？'],
+           ['奶奶','沿著向日葵開花的路一直騎。花會指路，風會推你。還有——記得收集金色種子。'],
+           ['你','好！紅斗篷披上，出發！📮']],()=>{ granny.visible=false; nextStep(); }); });
+    else if(S===1){ enter(()=>{ setObjective('踩踏前進！按住 W 騎向花田','教學：W 踩踏 · A/D 轉向 · Shift 衝刺'); setBeacon(60); });
+      if(travelled>=28){ showToast('就是這樣，風在推你！'); nextStep(); } }
+    else if(S===2){ enter(()=>setObjective('收集金色種子（'+Math.min(score,3)+' / 3）','穿過金色光環就能收集'));
+      el('objText').textContent='收集金色種子（'+Math.min(score,3)+' / 3）';
+      if(score>=3) nextStep(); }
+    else if(S===3){ enter(()=>{ spawnAhead(farmer,52,4.6); setBeacon(52,4.6);
+        setObjective('跟路邊的農夫打招呼','騎近他，按空白鍵按鈴鐺 🔔'); });
+      if(farmer.position.z>playerPos.z+14) spawnAhead(farmer,52,4.6);
+      el('objSub').textContent='農夫距離 '+Math.max(0,Math.round(distTo(farmer)))+' m · 騎近按空白鍵 🔔';
+      if(distTo(farmer)<19&&spaceEdge){
+        say([['農夫','叮鈴鈴——早啊！去城堡送口信嗎？'],
+             ['你','送一封信！奶奶寫給守城人的。'],
+             ['農夫','那你得穿過峽谷的電線走廊。前面的風車是第一個路標，路上小心稻草人的帽子，哈哈！']],
+          ()=>{ farmer.visible=false; nextStep(); });
+      } }
+    else if(S===4){ enter(()=>{ spawnAhead(windmill,85,-9); setBeacon(85,-9);
+        setObjective('抵達風車路標','跟著金色光柱騎'); });
+      el('objSub').textContent='風車距離 '+Math.max(0,Math.round(distTo(windmill)))+' m';
+      if(distTo(windmill)<17||travelled>=110){
+        say([['你','風車到了！信還好好地在籃子裡。'],
+             ['旁白','花田在身後展開，電線桿一路伸向峽谷。旅程才剛開始。']],
+          ()=>{ windmill.visible=false; beacon.visible=false; startAct(2); });
+      } }
+  }
+  else if(A===2){
+    if(S===0) enter(()=>say([['旁白','第二幕——峽谷的風把向日葵吹成金色的浪。'],
+      ['你','種子再多收集一點，奶奶說花會指路。']],()=>nextStep()));
+    else if(S===1){ enter(()=>setObjective('收集金色種子（'+Math.min(score,10)+' / 10）','峽谷路段的光環更密集'));
+      el('objText').textContent='收集金色種子（'+Math.min(score,10)+' / 10）';
+      if(score>=10) nextStep(); }
+    else if(S===2){ enter(()=>{ story.flowers=0;
+        flowerPickups.forEach((g,i)=>spawnAhead(g,34+i*26,(i%2?3.4:-3.4)));
+        setObjective('幫農夫採 5 朵野花放進籃子（0 / 5）','粉紅光暈就是野花，騎過去採'); });
+      for(const g of flowerPickups){
+        if(g.visible&&distTo(g)<2.6){ g.visible=false; story.flowers++; collectChime();
+          showToast('🌸 野花 '+story.flowers+' / 5');
+          el('objText').textContent='幫農夫採 5 朵野花放進籃子（'+story.flowers+' / 5）'; }
+        else if(g.visible&&g.position.z>playerPos.z+16) spawnAhead(g,120,(Math.random()<0.5?3.4:-3.4));
+      }
+      if(story.flowers>=5){
+        say([['你','五朵野花，籃子滿了！'],
+             ['農夫（遠方）','謝啦——前面的電線走廊，穿過光環門，風會送你一程！']],()=>nextStep());
+      } }
+    else if(S===3){ enter(()=>{ story.gates=0;
+        gates.forEach((g,i)=>{ const z=playerPos.z-(46+i*44); g.position.set(pathX(z),terrainHeight(pathX(z),z)+2.6,z); g.visible=true; });
+        setObjective('穿過電線走廊光環門（0 / 4）','跟著電線桿，穿過青色光環'); });
+      for(const g of gates){
+        if(g.visible&&distTo(g)<4.6){ g.visible=false; story.gates++; collectChime(); boostMeter=1;
+          showToast('⚡ 光環門 '+story.gates+' / 4 · 衝刺補滿');
+          el('objText').textContent='穿過電線走廊光環門（'+story.gates+' / 4）'; }
+        else if(g.visible&&g.position.z>playerPos.z+16){
+          const z=playerPos.z-150; g.position.set(pathX(z),terrainHeight(pathX(z),z)+2.6,z); }
+      }
+      if(story.gates>=4) nextStep(); }
+    else if(S===4){ enter(()=>{ spawnAhead(cat,55,4.2); setBeacon(55,4.2);
+        setObjective('路邊好像有位旅行者……','騎近看看'); });
+      if(cat.position.z>playerPos.z+14) spawnAhead(cat,55,4.2);
+      if(distTo(cat)<13){
+        say([['旅行貓','喵。你斗篷的顏色，跟暴風雨前的晚霞一模一樣。'],
+             ['你','暴風雨？天氣預報沒說啊。'],
+             ['旅行貓','雲在峽谷口打結了。記住：斗篷被風搶走時，不要停下來哭，騎去大樹下等它。'],
+             ['你','……你怎麼知道我有斗篷？喂，別走啊！']],
+          ()=>{ cat.visible=false; beacon.visible=false; startAct(3); });
+      } }
+  }
+  else if(A===3){
+    if(S===0) enter(()=>say([['旁白','烏雲壓下來。雨，說來就來。'],
+      ['你','哇——風好大！斗篷、斗篷要飛走了——！']],()=>{
+        cape.visible=false; story.capeLost=true;
+        spawnAhead(shelter,105,7); setBeacon(105,7);
+        flyingCape.visible=true;
+        flyingCape.position.copy(playerPos).add(new THREE.Vector3(2,3.4,-6));
+        story.timer=80; nextStep();
+      }));
+    else if(S===1){
+      enter(()=>setObjective('追回斗篷，衝向大樹小屋避雨！','逆風陣風會推偏車頭 · 路面濕滑，轉向變鈍'));
+      story.timer-=dt;
+      /* 斗篷在風中翻飛，緩緩飄向小屋大樹 */
+      const target=new THREE.Vector3(shelter.position.x-4.2,shelter.position.y+4.6,shelter.position.z+0.4);
+      flyingCape.position.lerp(target,1-Math.exp(-dt*0.24));
+      flyingCape.position.y+=Math.sin(simT*5)*dt*1.6;
+      flyingCape.rotation.x+=dt*3.1; flyingCape.rotation.z+=dt*2.2;
+      el('objSub').textContent='小屋距離 '+Math.max(0,Math.round(distTo(shelter)))+' m · 雨勢增強中 '+Math.max(0,Math.ceil(story.timer))+'s';
+      if(story.timer<=0){
+        story.timer=80; speed*=0.4;
+        say([['你','雨太大了……先穩住車頭，慢慢騎。斗篷還在前面等我。']],()=>{});
+      }else if(distTo(shelter)<16||travelled>=135){
+        flyingCape.visible=false; cape.visible=true; story.capeLost=false;
+        say([['你','抓到了！斗篷掛在大樹上，像一面小小的紅旗。'],
+             ['旁白','雨聲漸漸小了。雲層裂開一道金色的縫——']],()=>{
+               shelter.visible=false; beacon.visible=false; startAct(4); });
+      }
+    }
+  }
+  else if(A===4){
+    if(S===0) enter(()=>say([['旁白','雨過天晴。彩虹架在花田上，城堡的影子落在山坡頂。'],
+      ['你','最後一段上坡。信，我們到了。']],()=>nextStep()));
+    else if(S===1){ enter(()=>{ spawnAhead(keeper,125,3.4); setBeacon(125,3.4);
+        setObjective('爬上山坡，抵達城堡瞭望點','跟著彩虹與金色光柱'); });
+      el('objSub').textContent='瞭望點距離 '+Math.max(0,Math.round(distTo(keeper)))+' m';
+      if(distTo(keeper)<15||travelled>=150){ beacon.visible=false; nextStep(); } }
+    else if(S===2){ enter(()=>{
+        setObjective('把收集的種子種下','按 E / 點「種下種子」');
+        setInteract('🌻 種下種子 E',()=>{
+          if(story.planted) return; story.planted=true; setInteract(null,null);
+          bloomGroup.position.set(playerPos.x,terrainHeight(playerPos.x,playerPos.z),playerPos.z-3);
+          bloomGroup.visible=true; bloomT=0; collectChime();
+          setTimeout(()=>{ if(story.mode==='story') nextStep(); },2600);
+        }); });
+      if(keys.KeyE&&story.interact) story.interact();
+    }
+    else if(S===3){ enter(()=>say([
+        ['守城人','紅斗篷的孩子……這封信，我等了五十年。'],
+        ['你','奶奶說，花開滿山坡的時候，她會騎車來看你。'],
+        ['守城人','看看你種下的向日葵——她已經先到了。城堡的窗邊，位置一直留著。'],
+        ['旁白','信送到了。花田、峽谷、暴風雨，都成了明信片的邊框。🌻']],
+      ()=>showEnding())); }
+  }
+}
+
 /* ================= 主迴圈 ================= */
 const clock=new THREE.Clock();
 let simT=0, hudTick=0;
@@ -1951,10 +2489,11 @@ function animate(){
   windUniform.value=simT;
 
   /* ---- 輸入與物理 ---- */
-  const pedalIn=started&&((keys.KeyW||keys.ArrowUp||touchState.pedal)?1:0);
-  const brakeIn=started&&((keys.KeyS||keys.ArrowDown||touchState.brake)?1:0);
-  const steerIn=started?(((keys.KeyA||keys.ArrowLeft||touchState.left)?-1:0)+((keys.KeyD||keys.ArrowRight||touchState.right)?1:0)):0;
-  const boostIn=started&&(keys.ShiftLeft||keys.ShiftRight)&&boostMeter>0.02&&pedalIn;
+  const storyBlock=dialogueOpen||endingOpen;
+  const pedalIn=started&&!storyBlock&&((keys.KeyW||keys.ArrowUp||touchState.pedal)?1:0);
+  const brakeIn=started&&!storyBlock&&((keys.KeyS||keys.ArrowDown||touchState.brake)?1:0);
+  const steerIn=(started&&!storyBlock)?(((keys.KeyA||keys.ArrowLeft||touchState.left)?-1:0)+((keys.KeyD||keys.ArrowRight||touchState.right)?1:0)):0;
+  const boostIn=started&&!storyBlock&&(keys.ShiftLeft||keys.ShiftRight)&&boostMeter>0.02&&pedalIn;
   const offroad=!onPath(playerPos.x,playerPos.z);
   const maxSpeed=boostIn?21:(offroad?7.5:14.5);
   steerSmooth=lerp(steerSmooth,steerIn,1-Math.exp(-dt*7));
@@ -1977,7 +2516,13 @@ function animate(){
   if(speed>maxSpeed&&!boostIn) speed=Math.max(maxSpeed,speed-6*dt);
   /* 轉向：速度越快越穩、越慢越靈活 */
   const steerAuthority=clamp(speed/4.5,0,1)*(1.15-clamp(speed/24,0,0.45));
-  heading+=steerSmooth*1.55*steerAuthority*dt;
+  const grip=weatherName==='storm'?0.6:1;   // 暴風雨路面濕滑
+  heading+=steerSmooth*1.55*steerAuthority*grip*dt;
+  if(weatherName==='storm'&&started&&!storyBlock){
+    story.gust=Math.sin(simT*0.65)*Math.max(0,Math.sin(simT*0.21+1.2))*3.4;
+    playerPos.x+=story.gust*dt;
+    heading+=story.gust*0.012*dt*clamp(speed/8,0,1);
+  }
   playerPos.x+=Math.sin(heading)*speed*dt;
   playerPos.z+=-Math.cos(heading)*speed*dt;
   distance+=speed*dt;
@@ -2004,6 +2549,7 @@ function animate(){
   shinR.rotation.x=0.75+Math.cos(crankAngle+Math.PI)*0.55*pedalAmp;
   riderBody.position.y=Math.sin(crankAngle*2)*0.022*(pedalIn?1:0.3);
   riderBody.rotation.z=lean*0.35;
+  cape.visible=!story.capeLost;
   updateCape(simT,speed);
 
   /* ---- 世界回收 ---- */
@@ -2110,6 +2656,9 @@ function animate(){
     }
   }
 
+  updateWeather(dt);
+  updateStory(dt);
+
   /* ---- 鏡頭：lag + look-ahead + 環顧 ---- */
   if(!dragging){ orbitYaw=lerp(orbitYaw,0,1-Math.exp(-dt*0.7)); orbitPitch=lerp(orbitPitch,0,1-Math.exp(-dt*0.7)); }
   const camDist=7.4+clamp(speed/21,0,1)*2.8;
@@ -2176,7 +2725,13 @@ addEventListener('resize',()=>{
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 });
+refreshContinueBtn();
 animate();
+{ const q=new URLSearchParams(location.search);
+  if(q.has('act')) startStory(clamp(parseInt(q.get('act'))||1,1,4));
+  else if(q.has('ending')){ startStory(4); setTimeout(showEnding,600); }
+  else if(q.has('free')) startFree(q.get('free')==='golden');
+}
 requestAnimationFrame(()=>requestAnimationFrame(()=>{
   el('loading').classList.add('hidden');
   setTimeout(()=>el('loading').remove(),900);
