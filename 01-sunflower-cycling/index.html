@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>向日葵單車之旅 · Sunflower Cycling</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#8fd3f4;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(30,60,40,.28) 100%);z-index:3}
+  .hud{position:fixed;z-index:5;color:#fff;text-shadow:0 2px 8px rgba(20,60,30,.55);pointer-events:none}
+  #title{top:16px;left:20px}
+  #title h1{font-size:22px;letter-spacing:.14em;font-weight:800}
+  #title p{font-size:11px;letter-spacing:.34em;opacity:.9;margin-top:2px}
+  #stats{top:16px;right:20px;text-align:right;font-variant-numeric:tabular-nums}
+  #stats .big{font-size:34px;font-weight:800;line-height:1}
+  #stats .big small{font-size:13px;font-weight:600;opacity:.9}
+  #stats .row{font-size:13px;margin-top:5px;opacity:.95}
+  #stats .row b{color:#ffe27a}
+  #hint{bottom:16px;left:50%;transform:translateX(-50%);font-size:12.5px;letter-spacing:.06em;background:rgba(20,50,35,.34);padding:7px 16px;border-radius:999px;backdrop-filter:blur(6px);white-space:nowrap}
+  #hint b{color:#ffe27a}
+  #toast{top:22%;left:50%;transform:translate(-50%,0);font-size:26px;font-weight:800;color:#ffe27a;opacity:0;transition:opacity .25s,transform .25s}
+
+  .overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;transition:opacity .8s}
+  #loading{background:linear-gradient(180deg,#6db9e8,#bfe8d8);z-index:20}
+  #loading .flower{font-size:54px;animation:spin 3.2s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loading p{margin-top:14px;letter-spacing:.3em;font-size:14px;text-shadow:0 2px 8px rgba(20,60,30,.4)}
+  #start{background:linear-gradient(180deg,rgba(40,110,160,.18),rgba(20,70,45,.42));cursor:pointer}
+  #start h1{font-size:min(52px,10vw);letter-spacing:.12em;font-weight:900;text-shadow:0 4px 24px rgba(20,60,30,.6)}
+  #start .en{letter-spacing:.5em;font-size:min(15px,3.4vw);margin-top:6px;text-shadow:0 2px 10px rgba(20,60,30,.6)}
+  #start .desc{margin-top:20px;font-size:15px;line-height:1.9;text-shadow:0 2px 10px rgba(20,60,30,.7)}
+  #start .go{margin-top:30px;font-size:17px;font-weight:700;background:rgba(255,255,255,.92);color:#2c6e3e;padding:13px 42px;border-radius:999px;box-shadow:0 8px 28px rgba(20,60,30,.4);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .hidden{opacity:0!important;pointer-events:none!important}
+  #touch{position:fixed;inset:auto 0 0 0;z-index:7;display:none;justify-content:space-between;padding:0 18px 74px;pointer-events:none}
+  .tgroup{display:flex;gap:14px}
+  .tbtn{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);background:rgba(20,50,35,.38);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+  .tbtn:active{background:rgba(255,226,122,.55)}
+  #grain{position:fixed;inset:-60px;pointer-events:none;z-index:4;opacity:.055;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .55s steps(4) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-22px,14px)}50%{transform:translate(16px,-20px)}75%{transform:translate(-12px,-8px)}100%{transform:translate(0,0)}}
+  .topbtns{position:fixed;top:96px;right:20px;z-index:6;display:flex;gap:8px}
+  .topbtns button{cursor:pointer;border:1px solid rgba(255,255,255,.5);background:rgba(20,50,35,.35);color:#fff;border-radius:999px;padding:5px 13px;font-size:12px;backdrop-filter:blur(6px);font-family:inherit}
+  .topbtns button:hover{background:rgba(20,50,35,.58)}
+  #boostWrap{margin-top:8px;width:170px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-left:auto}
+  #boostBar{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ffd83d,#ff9d3d);transition:width .12s linear}
+  #pause{background:rgba(18,48,38,.55);backdrop-filter:blur(8px);z-index:15}
+  #pause h2{font-size:38px;letter-spacing:.24em;text-shadow:0 4px 20px rgba(0,0,0,.45)}
+  #pause .btns{margin-top:30px;display:flex;gap:16px}
+  #pause button{cursor:pointer;border:none;font-family:inherit;font-size:16px;font-weight:700;padding:13px 36px;border-radius:999px;background:rgba(255,255,255,.94);color:#2c6e3e;box-shadow:0 8px 26px rgba(0,0,0,.3)}
+  #pause button.ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.55)}
+  #start .keys{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:640px;padding:0 16px}
+  #start .keys span{background:rgba(20,50,35,.38);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;font-size:12.5px;backdrop-filter:blur(5px)}
+  #start .keys b{color:#ffe27a}
+  @media (max-width:640px){#title h1{font-size:16px}#stats .big{font-size:25px}#stats .row{font-size:11px}#boostWrap{width:120px}.topbtns{top:118px}}
+  @media (pointer:coarse){#touch{display:flex}#hint{display:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="vignette"></div>
+<div id="grain"></div>
+<div class="hud" id="title"><h1>向日葵單車之旅</h1><p>SUNFLOWER CYCLING</p></div>
+<div class="hud" id="stats">
+  <div class="big"><span id="speed">0</span> <small>km/h</small></div>
+  <div class="row">金色種子 <b id="score">0</b>　距離 <b id="dist">0</b> m　時間 <b id="time">0:00</b></div>
+  <div id="boostWrap"><div id="boostBar"></div></div>
+</div>
+<div class="hud" id="toast">+1 金色種子</div>
+<div class="hud" id="hint"><b>W</b> 踩踏　<b>S</b> 煞車　<b>A / D</b> 轉向　<b>Shift</b> 加速　<b>空白鍵</b> 車鈴　拖曳滑鼠環顧</div>
+<div class="topbtns">
+  <button id="qualityBtn">畫質：高</button>
+  <button id="pauseBtn">暫停</button>
+  <button id="muteBtn">聲音：開</button>
+</div>
+<div class="overlay hidden" id="pause">
+  <h2>暫停休息</h2>
+  <div class="btns"><button id="resumeBtn">繼續騎行</button><button id="restartBtn" class="ghost">重新開始</button></div>
+</div>
+<div id="touch">
+  <div class="tgroup"><div class="tbtn" id="tLeft">◀</div><div class="tbtn" id="tRight">▶</div></div>
+  <div class="tgroup"><div class="tbtn" id="tBrake">煞車</div><div class="tbtn" id="tPedal">踩踏</div></div>
+</div>
+<div class="overlay" id="start">
+  <h1>向日葵單車之旅</h1>
+  <div class="en">SUNFLOWER CYCLING</div>
+  <div class="desc">穿過無盡的向日葵花田與翠綠丘陵<br>沿著電線桿的土路，騎向天空中的浮空城堡<br>收集路上的金色種子，紅斗篷會隨風飛揚</div>
+  <div class="keys"><span><b>W / ↑</b> 踩踏</span><span><b>S / ↓</b> 煞車</span><span><b>A D / ← →</b> 轉向</span><span><b>Shift</b> 衝刺</span><span><b>空白鍵</b> 車鈴</span><span><b>拖曳</b> 環顧</span><span><b>Esc</b> 暫停</span></div>
+  <div class="go">點擊開始騎行</div>
+</div>
+<div class="overlay" id="loading"><div class="flower">🌻</div><p>花田生長中…</p></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= 基礎 ================= */
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xd9eef2, 85, 330);
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 900);
+
+const rand = (a,b)=>a+Math.random()*(b-a);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const smooth = (a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+
+/* ================= 世界函數：丘陵與蜿蜒土路 ================= */
+function pathX(z){ return Math.sin(z*0.018)*14 + Math.sin(z*0.0063+1.7)*22; }
+function rawHeight(x,z){
+  return Math.sin(x*0.021+1.3)*Math.cos(z*0.017)*3.2
+       + Math.sin(z*0.0085+x*0.011)*4.2
+       + Math.sin(x*0.055)*Math.sin(z*0.047)*0.7;
+}
+function terrainHeight(x,z){
+  const d = Math.abs(x - pathX(z));
+  const flat = 0.12 + 0.88*smooth(5, 34, d);   // 路邊壓平，遠處丘陵起伏
+  return rawHeight(x,z)*flat + Math.sin(z*0.01)*1.1;
+}
+function onPath(x,z){ return Math.abs(x-pathX(z)) < 3.4; }
+
+/* ================= 天空、光照 ================= */
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(760, 24, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{},
+    vertexShader:`varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`varying vec3 vP;
+      void main(){
+        float h = normalize(vP).y;
+        vec3 zen = vec3(0.16,0.46,0.85);
+        vec3 mid = vec3(0.45,0.74,0.96);
+        vec3 hor = vec3(0.88,0.96,0.98);
+        vec3 c = h>0.18 ? mix(mid,zen,smoothstep(0.18,0.75,h)) : mix(hor,mid,smoothstep(-0.06,0.18,h));
+        vec3 sd = normalize(vec3(0.52,0.74,0.32));
+        float s = max(dot(normalize(vP),sd),0.0);
+        c += vec3(1.0,0.82,0.5)*pow(s,90.0)*0.85 + vec3(1.0,0.9,0.65)*pow(s,7.0)*0.16;
+        gl_FragColor = vec4(c,1.0);
+      }`
+  })
+);
+scene.add(sky);
+
+const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x7fae5a, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1cf, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-55; sun.shadow.camera.right=55;
+sun.shadow.camera.top=55; sun.shadow.camera.bottom=-55;
+sun.shadow.camera.near=1; sun.shadow.camera.far=220;
+sun.shadow.bias=-0.0006;
+scene.add(sun); scene.add(sun.target);
+const SUN_OFF = new THREE.Vector3(55, 78, 34);
+
+/* 太陽光暈 */
+function glowTexture(inner, outer){
+  const c=document.createElement('canvas'); c.width=c.height=256;
+  const g=c.getContext('2d');
+  const gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,inner); gr.addColorStop(0.35,outer); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr; g.fillRect(0,0,256,256);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+  map:glowTexture('rgba(255,252,225,1)','rgba(255,220,140,0.55)'),
+  transparent:true, depthWrite:false, fog:false }));
+sunSprite.scale.set(135,135,1);
+scene.add(sunSprite);
+
+/* ================= 程序化貼圖 ================= */
+function dirtTexture(){
+  const c=document.createElement('canvas'); c.width=256; c.height=256;
+  const g=c.getContext('2d');
+  g.fillStyle='#c49a63'; g.fillRect(0,0,256,256);
+  for(let i=0;i<2600;i++){
+    const s=rand(1,3.4);
+    g.fillStyle=['#b8894f','#d4ab72','#a87c46','#e0bc85','#97703d'][i%5];
+    g.globalAlpha=rand(0.25,0.8);
+    g.fillRect(rand(0,256),rand(0,256),s,s);
+  }
+  g.globalAlpha=0.16; g.fillStyle='#8a6435';
+  g.fillRect(52,0,26,256); g.fillRect(178,0,26,256);   // 車轍
+  g.globalAlpha=1;
+  const edgeL=g.createLinearGradient(0,0,34,0);
+  edgeL.addColorStop(0,'rgba(110,140,60,0.85)'); edgeL.addColorStop(1,'rgba(110,140,60,0)');
+  g.fillStyle=edgeL; g.fillRect(0,0,34,256);
+  const edgeR=g.createLinearGradient(256,0,222,0);
+  edgeR.addColorStop(0,'rgba(110,140,60,0.85)'); edgeR.addColorStop(1,'rgba(110,140,60,0)');
+  g.fillStyle=edgeR; g.fillRect(222,0,34,256);
+  for(let i=0;i<130;i++){  // 路緣小石
+    g.fillStyle=['#9c8a72','#7d6c55','#b3a184'][i%3];
+    g.beginPath(); g.arc(rand(6,250),rand(0,256),rand(1.2,3.2),0,7); g.fill();
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=4;
+  return t;
+}
+
+/* ================= 地形（跟隨玩家、格點吸附重算） ================= */
+const TER_SIZE=440, TER_SEG=122;
+const terGeo = new THREE.PlaneGeometry(TER_SIZE, TER_SIZE, TER_SEG, TER_SEG);
+terGeo.rotateX(-Math.PI/2);
+const terColors = new Float32Array(terGeo.attributes.position.count*3);
+terGeo.setAttribute('color', new THREE.BufferAttribute(terColors,3));
+function noiseBumpTexture(){
+  const c=document.createElement('canvas'); c.width=c.height=256;
+  const g=c.getContext('2d');
+  g.fillStyle='#808080'; g.fillRect(0,0,256,256);
+  for(let i=0;i<9000;i++){
+    const v=Math.floor(rand(70,190));
+    g.fillStyle=`rgb(${v},${v},${v})`;
+    g.fillRect(rand(0,256),rand(0,256),rand(1,2.6),rand(2,6));
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(110,110);
+  return t;
+}
+const terrain = new THREE.Mesh(terGeo, new THREE.MeshStandardMaterial({
+  vertexColors:true, roughness:1, metalness:0, bumpMap:noiseBumpTexture(), bumpScale:0.6 }));
+terrain.receiveShadow = true;
+scene.add(terrain);
+let terSnapX=1e9, terSnapZ=1e9;
+const cGrassA=new THREE.Color(0x63b84a), cGrassB=new THREE.Color(0x93d45e),
+      cGrassC=new THREE.Color(0x4da33e), cDry=new THREE.Color(0xb9c95e), tmpC=new THREE.Color();
+function updateTerrain(cx,cz){
+  const sx=Math.round(cx/16)*16, sz=Math.round(cz/16)*16;
+  if(sx===terSnapX && sz===terSnapZ) return;
+  terSnapX=sx; terSnapZ=sz;
+  terrain.position.set(sx,0,sz);
+  const pos=terGeo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const wx=pos.getX(i)+sx, wz=pos.getZ(i)+sz;
+    pos.setY(i, terrainHeight(wx,wz));
+    const n = Math.sin(wx*0.35)*Math.sin(wz*0.31)*0.5 + Math.sin(wx*0.045+2.0)*Math.sin(wz*0.05)*0.5;
+    tmpC.copy(cGrassA).lerp(n>0?cGrassB:cGrassC, Math.abs(n));
+    const dry = smooth(0.55,0.95,Math.sin(wx*0.013-1.2)*Math.sin(wz*0.016+0.6));
+    tmpC.lerp(cDry, dry*0.45);
+    const dPath=Math.abs(wx-pathX(wz));
+    tmpC.lerp(new THREE.Color(0xa8c256), (1-smooth(3.4,7,dPath))*0.5); // 路緣嫩草
+    terColors[i*3]=tmpC.r; terColors[i*3+1]=tmpC.g; terColors[i*3+2]=tmpC.b;
+  }
+  pos.needsUpdate=true;
+  terGeo.attributes.color.needsUpdate=true;
+  terGeo.computeVertexNormals();
+}
+
+/* ================= 蜿蜒土路緞帶 ================= */
+const PATH_SEGS=130, PATH_LEN=340;
+const pathGeo=new THREE.BufferGeometry();
+{
+  const verts=new Float32Array((PATH_SEGS+1)*2*3);
+  const uvs=new Float32Array((PATH_SEGS+1)*2*2);
+  const idx=[];
+  for(let i=0;i<PATH_SEGS;i++){
+    const a=i*2; idx.push(a,a+1,a+2, a+1,a+3,a+2);
+  }
+  pathGeo.setAttribute('position',new THREE.BufferAttribute(verts,3));
+  pathGeo.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
+  pathGeo.setIndex(idx);
+}
+const dirtTex=dirtTexture();
+const pathMesh=new THREE.Mesh(pathGeo,new THREE.MeshStandardMaterial({
+  map:dirtTex,bumpMap:dirtTex,bumpScale:0.35,roughness:1}));
+pathMesh.receiveShadow=true;
+scene.add(pathMesh);
+let pathBuiltZ=1e9;
+function updatePath(pz){
+  if(Math.abs(pz-pathBuiltZ)<9) return;
+  pathBuiltZ=pz;
+  const pos=pathGeo.attributes.position, uv=pathGeo.attributes.uv;
+  const zStart=pz+42;
+  for(let i=0;i<=PATH_SEGS;i++){
+    const z=zStart-(i/PATH_SEGS)*PATH_LEN;
+    const cx=pathX(z);
+    const dx=(pathX(z-1)-pathX(z+1))/2;             // 切線斜率
+    const inv=1/Math.hypot(1,dx);
+    const nx=inv, nz=dx*inv;                        // 水平法線
+    const w=3.3;
+    const lx=cx-nx*w, lz=z-nz*w, rx=cx+nx*w, rz=z+nz*w;
+    pos.setXYZ(i*2,   lx, terrainHeight(lx,lz)+0.06, lz);
+    pos.setXYZ(i*2+1, rx, terrainHeight(rx,rz)+0.06, rz);
+    uv.setXY(i*2,0,z*0.16); uv.setXY(i*2+1,1,z*0.16);
+  }
+  pos.needsUpdate=true; uv.needsUpdate=true;
+  pathGeo.computeVertexNormals();
+}
+
+/* ================= 幾何合併工具（頂點色） ================= */
+function part(geo,color,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
+  return {geo,color:new THREE.Color(color),x,y,z,rx,ry,rz,sx,sy,sz};
+}
+function mergeParts(parts){
+  let total=0;
+  const prepared=parts.map(p=>{
+    let g=p.geo.index?p.geo.toNonIndexed():p.geo.clone();
+    const m=new THREE.Matrix4().compose(
+      new THREE.Vector3(p.x,p.y,p.z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(p.rx,p.ry,p.rz)),
+      new THREE.Vector3(p.sx,p.sy,p.sz));
+    g.applyMatrix4(m);
+    total+=g.attributes.position.count;
+    return {g,color:p.color};
+  });
+  const pos=new Float32Array(total*3), nor=new Float32Array(total*3), col=new Float32Array(total*3);
+  let o=0;
+  for(const {g,color} of prepared){
+    const n=g.attributes.position.count;
+    pos.set(g.attributes.position.array,o*3);
+    nor.set(g.attributes.normal.array,o*3);
+    for(let i=0;i<n;i++){ col[(o+i)*3]=color.r; col[(o+i)*3+1]=color.g; col[(o+i)*3+2]=color.b; }
+    o+=n;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  return geo;
+}
+
+/* 風吹 shader（instanced 植被共用） */
+const windUniform={value:0};
+function addWind(mat,strength){
+  mat.onBeforeCompile=(sh)=>{
+    sh.uniforms.uTime=windUniform;
+    sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       #ifdef USE_INSTANCING
+         float swayPh = instanceMatrix[3][0]*0.45 + instanceMatrix[3][2]*0.33;
+         float swayAmt = ${strength.toFixed(3)} * clamp(position.y,0.0,1.6);
+         transformed.x += sin(uTime*2.1+swayPh)*swayAmt;
+         transformed.z += cos(uTime*1.6+swayPh*1.3)*swayAmt*0.6;
+       #endif`);
+  };
+  return mat;
+}
+const vegMat=(rough=0.9)=>addWind(new THREE.MeshStandardMaterial({vertexColors:true,roughness:rough,side:THREE.DoubleSide}),0.055);
+/* 低頂點花瓣/草葉：菱形雙三角，近看有形、遠看省效能 */
+function petalGeometry(w=0.1,len=0.42){
+  const g=new THREE.BufferGeometry();
+  const v=new Float32Array([
+    0,0,0, -w,len*0.42,0.012, 0,len,0.03,
+    0,0,0, 0,len,0.03, w,len*0.42,0.012]);
+  g.setAttribute('position',new THREE.BufferAttribute(v,3));
+  g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1]),3));
+  return g;
+}
+
+/* ================= 向日葵（instanced） ================= */
+function sunflowerGeometry(){
+  const parts=[];
+  parts.push(part(new THREE.CylinderGeometry(0.028,0.05,1.55,5),0x3f8f35,0,0.78,0));
+  parts.push(part(new THREE.IcosahedronGeometry(0.24,0),0x4da33e,-0.22,0.72,0,0.3,0,0.85,1.25,0.26,0.55));
+  parts.push(part(new THREE.IcosahedronGeometry(0.21,0),0x57b345,0.21,1.0,0.05,-0.2,0.6,-0.85,1.2,0.24,0.5));
+  const petal=petalGeometry(0.105,0.44), petalIn=petalGeometry(0.085,0.32);
+  for(let i=0;i<16;i++){
+    const a=(i/16)*Math.PI*2;
+    parts.push(part(petal, i%2?0xffc81f:0xffd83d,
+      Math.cos(a)*0.17, 1.62+Math.sin(a)*0.17, -0.03, 0,0,a-Math.PI/2));
+  }
+  for(let i=0;i<12;i++){   // 內層短瓣，近看有層次
+    const a=(i/12)*Math.PI*2+0.26;
+    parts.push(part(petalIn,0xffb81f,
+      Math.cos(a)*0.15, 1.62+Math.sin(a)*0.15, 0.01, 0,0,a-Math.PI/2));
+  }
+  parts.push(part(new THREE.IcosahedronGeometry(0.22,1),0x6b4420,0,1.62,0.03,0,0,0,1,1,0.5));
+  parts.push(part(new THREE.IcosahedronGeometry(0.155,0),0x8a5a28,0,1.62,0.1,0,0,0,1,1,0.45));
+  for(let i=0;i<6;i++){    // 花盤籽紋凸點
+    const a=i*2.4, rr=0.05+(i%3)*0.04;
+    parts.push(part(new THREE.IcosahedronGeometry(0.026,0),0x54331a,
+      Math.cos(a)*rr,1.62+Math.sin(a)*rr,0.16));
+  }
+  return mergeParts(parts);
+}
+function scatterPos(px,pz,minR,maxR,minPathDist){
+  for(let tries=0;tries<12;tries++){
+    const a=rand(0,Math.PI*2), r=minR+Math.pow(Math.random(),1.2)*(maxR-minR);
+    const x=px+Math.sin(a)*r, z=pz-Math.abs(Math.cos(a))*r*0.92+rand(-14,20);
+    if(Math.abs(x-pathX(z))<minPathDist) continue;
+    return {x,z};
+  }
+  return {x:px+rand(30,60), z:pz-rand(40,90)};
+}
+function makeInstancedField(geo,mat,count,opts){
+  const mesh=new THREE.InstancedMesh(geo,mat,count);
+  mesh.castShadow=!!opts.shadow;
+  mesh.receiveShadow=false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled=false;
+  const items=[];
+  for(let i=0;i<count;i++){
+    const p=scatterPos(0,0,opts.minR??4,opts.maxR??125,opts.pathDist??4.6);
+    items.push({x:p.x,z:p.z,s:rand(opts.sMin??0.8,opts.sMax??1.25),yaw:rand(opts.yawMin??0,opts.yawMax??Math.PI*2),tilt:rand(-0.06,0.06)});
+  }
+  scene.add(mesh);
+  const dummy=new THREE.Object3D();
+  function write(i){
+    const it=items[i];
+    dummy.position.set(it.x,terrainHeight(it.x,it.z)-0.03,it.z);
+    dummy.rotation.set(it.tilt,it.yaw,it.tilt*0.7);
+    dummy.scale.setScalar(it.s);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i,dummy.matrix);
+  }
+  for(let i=0;i<count;i++) write(i);
+  mesh.instanceMatrix.needsUpdate=true;
+  if(opts.tint){
+    const tc=new THREE.Color();
+    for(let i=0;i<count;i++){
+      const v=rand(0.82,1.12);
+      tc.setRGB(v*rand(0.94,1.05),v,v*rand(0.88,1.0));
+      mesh.setColorAt(i,tc);
+    }
+    if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
+  }
+  let cursor=0;
+  return {
+    mesh,items,
+    recycle(px,pz){
+      let dirty=false;
+      const check=Math.min(count,90);
+      for(let k=0;k<check;k++){
+        const i=(cursor+k)%count, it=items[i];
+        const dx=it.x-px, dz=it.z-pz;
+        if(dx*dx+dz*dz>(opts.maxR??125)**2 || dz>34){
+          const p=scatterPos(px,pz,(opts.maxR??125)*0.55,(opts.maxR??125)*0.98,opts.pathDist??4.6);
+          it.x=p.x; it.z=p.z; it.s=rand(opts.sMin??0.8,opts.sMax??1.25);
+          write(i); dirty=true;
+        }
+      }
+      cursor=(cursor+check)%count;
+      if(dirty) mesh.instanceMatrix.needsUpdate=true;
+    }
+  };
+}
+const sunflowers=makeInstancedField(sunflowerGeometry(),vegMat(0.85),950,
+  {shadow:true,tint:true,maxR:128,pathDist:4.4,sMin:0.85,sMax:1.45,yawMin:-0.75,yawMax:0.75});
+
+/* 草叢 */
+function grassGeometry(){
+  const parts=[];
+  const blade=petalGeometry(0.05,0.5);
+  for(let i=0;i<8;i++){
+    const a=(i/8)*Math.PI*2+0.4;
+    parts.push(part(blade,[0x57b345,0x6cc24e,0x4da33e,0x7fce57][i%4],
+      Math.cos(a)*0.14,0,Math.sin(a)*0.14,Math.sin(a)*0.45,a,Math.cos(a)*0.45,
+      1,0.8+((i*37)%10)/22,1));
+  }
+  return mergeParts(parts);
+}
+const grass=makeInstancedField(grassGeometry(),
+  addWind(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),0.16),2100,
+  {maxR:105,pathDist:3.7,sMin:0.7,sMax:1.3});
+
+/* 野花叢 */
+function flowerGeometry(){
+  const parts=[], cols=[0xffffff,0xff9ecb,0xffe27a,0xb79cff,0xff8a7a];
+  for(let i=0;i<5;i++){
+    const x=rand(-0.3,0.3), z=rand(-0.3,0.3), h=rand(0.24,0.44);
+    parts.push(part(new THREE.CylinderGeometry(0.014,0.02,h,4),0x4da33e,x,h/2,z));
+    parts.push(part(new THREE.IcosahedronGeometry(0.075,0),cols[i],x,h+0.05,z));
+  }
+  return mergeParts(parts);
+}
+const flowers=makeInstancedField(flowerGeometry(),vegMat(0.8),420,
+  {maxR:100,pathDist:3.9,sMin:0.8,sMax:1.4});
+
+/* 樹木 */
+function treeGeometry(){
+  const parts=[];
+  parts.push(part(new THREE.CylinderGeometry(0.16,0.3,2.6,7),0x7a5230,0,1.3,0,0,0,0.05));
+  parts.push(part(new THREE.CylinderGeometry(0.07,0.13,1.5,6),0x7a5230,0.55,2.9,0,0,0,-0.75));
+  parts.push(part(new THREE.CylinderGeometry(0.06,0.11,1.3,6),0x835a34,-0.5,3.0,0.15,0.2,0,0.8));
+  const greens=[0x4da33e,0x5cb84a,0x6cc24e,0x43913a];
+  const blobs=[[0,4.3,0,1.75],[1.15,3.6,0.3,1.15],[-1.1,3.75,-0.2,1.2],[0.25,3.5,0.95,1.0],[-0.3,3.55,-0.95,1.05],[0.1,5.15,0,1.15]];
+  blobs.forEach((b,i)=>parts.push(part(new THREE.IcosahedronGeometry(b[3],i===0?1:0),greens[i%4],b[0],b[1],b[2],i,i*1.7,0,1,0.86,1)));
+  return mergeParts(parts);
+}
+const trees=makeInstancedField(treeGeometry(),
+  addWind(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,flatShading:true}),0.012),95,
+  {shadow:true,tint:true,maxR:170,pathDist:11,sMin:0.85,sMax:1.7});
+
+/* ================= 電線桿與垂線 ================= */
+const poleMat=new THREE.MeshStandardMaterial({color:0x6e5136,roughness:0.95});
+const poleDark=new THREE.MeshStandardMaterial({color:0x4c3823,roughness:0.95});
+const POLE_COUNT=14, POLE_GAP=36;
+const poles=[];
+function buildPole(){
+  const g=new THREE.Group();
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.2,11.5,8),poleMat);
+  post.position.y=5.75; post.castShadow=true; g.add(post);
+  for(const [y,w] of [[10.9,3.6],[10.05,2.9]]){
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(w,0.16,0.16),poleDark);
+    arm.position.y=y; arm.castShadow=true; g.add(arm);
+    for(const sx of [-1,1]){
+      const ins=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.3,6),
+        new THREE.MeshStandardMaterial({color:0xdfe9ea,roughness:0.35}));
+      ins.position.set(sx*(w/2-0.18),y+0.2,0); g.add(ins);
+    }
+  }
+  const brace=new THREE.Mesh(new THREE.BoxGeometry(0.1,1.7,0.1),poleDark);
+  brace.position.set(0.75,10.1,0); brace.rotation.z=0.72; g.add(brace);
+  const brace2=brace.clone(); brace2.position.x=-0.75; brace2.rotation.z=-0.72; g.add(brace2);
+  scene.add(g);
+  return g;
+}
+for(let i=0;i<POLE_COUNT;i++){
+  const g=buildPole();
+  const z=24-i*POLE_GAP;
+  poles.push({g,z});
+}
+function placePole(p){
+  const x=pathX(p.z)+10.5;
+  p.g.position.set(x,terrainHeight(x,p.z)-0.1,p.z);
+  p.x=x; p.y=p.g.position.y;
+}
+poles.forEach(placePole);
+const WIRE_PTS=15;
+const wireGeo=new THREE.BufferGeometry();
+const wirePos=new Float32Array((POLE_COUNT-1)*3*(WIRE_PTS-1)*2*3);
+wireGeo.setAttribute('position',new THREE.BufferAttribute(wirePos,3));
+const wires=new THREE.LineSegments(wireGeo,new THREE.LineBasicMaterial({color:0x2e3440,transparent:true,opacity:0.85}));
+wires.frustumCulled=false;
+scene.add(wires);
+const wireAnchors=[[ -1.62,11.22],[1.62,11.22],[0,11.62]];
+function updateWires(){
+  const sorted=[...poles].sort((a,b)=>b.z-a.z);
+  let o=0;
+  for(let i=0;i<sorted.length-1;i++){
+    const A=sorted[i],B=sorted[i+1];
+    for(const [ox,oy] of wireAnchors){
+      let prev=null;
+      for(let s=0;s<WIRE_PTS;s++){
+        const t=s/(WIRE_PTS-1);
+        const x=lerp(A.x,B.x,t)+ox;
+        const z=lerp(A.z,B.z,t);
+        const y=lerp(A.y,B.y,t)+oy-Math.sin(t*Math.PI)*1.35;
+        if(prev){ wirePos[o++]=prev[0];wirePos[o++]=prev[1];wirePos[o++]=prev[2];
+                  wirePos[o++]=x;wirePos[o++]=y;wirePos[o++]=z; }
+        prev=[x,y,z];
+      }
+    }
+  }
+  wireGeo.attributes.position.needsUpdate=true;
+}
+function recyclePoles(pz){
+  let moved=false;
+  for(const p of poles){
+    if(p.z>pz+40){ p.z-=POLE_COUNT*POLE_GAP; placePole(p); moved=true; }
+  }
+  if(moved||!recyclePoles.done){ updateWires(); recyclePoles.done=true; }
+}
+
+/* ================= 浮空城堡島 ================= */
+const castle=new THREE.Group();
+{
+  const rockMat=new THREE.MeshStandardMaterial({color:0x8a7a68,roughness:1,flatShading:true});
+  const rockGeo=new THREE.ConeGeometry(17,26,9,5);
+  rockGeo.rotateX(Math.PI);
+  const rp=rockGeo.attributes.position;
+  for(let i=0;i<rp.count;i++){
+    const y=rp.getY(i);
+    const n=1+Math.sin(Math.atan2(rp.getZ(i),rp.getX(i))*3+y*0.4)*0.14;
+    rp.setX(i,rp.getX(i)*n); rp.setZ(i,rp.getZ(i)*n);
+  }
+  rockGeo.computeVertexNormals();
+  const rock=new THREE.Mesh(rockGeo,rockMat);
+  rock.position.y=-13; castle.add(rock);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(17.4,15.5,2.4,24),
+    new THREE.MeshStandardMaterial({color:0x63b84a,roughness:1}));
+  top.position.y=0.4; castle.add(top);
+
+  const wallMat=new THREE.MeshStandardMaterial({color:0xf3ead8,roughness:0.85});
+  const roofMat=new THREE.MeshStandardMaterial({color:0x3e7cb1,roughness:0.7});
+  const roofMat2=new THREE.MeshStandardMaterial({color:0xc94f4f,roughness:0.7});
+  const winMat=new THREE.MeshStandardMaterial({color:0xffe9a3,emissive:0xffc94d,emissiveIntensity:0.85});
+  function tower(x,z,r,h,roof){
+    const t=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.12,h,12),wallMat);
+    body.position.y=h/2; t.add(body);
+    const rim=new THREE.Mesh(new THREE.CylinderGeometry(r*1.22,r*1.22,0.55,12),wallMat);
+    rim.position.y=h+0.2; t.add(rim);
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(r*1.45,r*2.5,12),roof);
+    cone.position.y=h+0.45+r*1.25; t.add(cone);
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(r*0.2,8,6),
+      new THREE.MeshStandardMaterial({color:0xffd83d,roughness:0.3,metalness:0.6}));
+    tip.position.y=h+0.5+r*2.55; t.add(tip);
+    for(let wy=1.6;wy<h-0.6;wy+=1.9){
+      for(const a of [0.5,2.2,4.0]){
+        const win=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.85),winMat);
+        win.position.set(Math.sin(a)*(r+0.03),wy,Math.cos(a)*(r+0.03));
+        win.rotation.y=a; t.add(win);
+      }
+    }
+    t.position.set(x,1.4,z);
+    castle.add(t);
+  }
+  tower(0,-2,3.4,13,roofMat);
+  tower(-6.5,2.5,2.2,9,roofMat2);
+  tower(6.8,2.2,2.4,10,roofMat);
+  tower(-4.6,-6,1.7,7,roofMat);
+  tower(5,-6.4,1.6,6.2,roofMat2);
+  const keep=new THREE.Mesh(new THREE.BoxGeometry(11,5.5,7),wallMat);
+  keep.position.set(0,4.1,1.5); castle.add(keep);
+  const keepRoof=new THREE.Mesh(new THREE.ConeGeometry(8.6,3.6,4),roofMat);
+  keepRoof.position.set(0,8.6,1.5); keepRoof.rotation.y=Math.PI/4; keepRoof.scale.set(1,1,0.68);
+  castle.add(keepRoof);
+  for(let i=-2;i<=2;i++){
+    const win=new THREE.Mesh(new THREE.PlaneGeometry(0.7,1.15),winMat);
+    win.position.set(i*2.1,4.4,5.03); castle.add(win);
+  }
+  const gate=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,0.24,14,1,false,0,Math.PI),
+    new THREE.MeshStandardMaterial({color:0x6e5136,roughness:0.9}));
+  gate.rotation.set(0,0,0); gate.position.set(0,2.4,5.05); castle.add(gate);
+  /* 小樹與旗幟 */
+  for(let i=0;i<9;i++){
+    const a=rand(0,Math.PI*2), r=rand(10.5,15.5);
+    const tr=new THREE.Mesh(treeGeometry(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}));
+    tr.position.set(Math.cos(a)*r,1.5,Math.sin(a)*r);
+    tr.scale.setScalar(rand(0.55,0.85)); castle.add(tr);
+  }
+  const flagPole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,3.4,6),poleDark);
+  flagPole.position.set(0,17.6,-2); castle.add(flagPole);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.95,8,2),
+    new THREE.MeshStandardMaterial({color:0xe23b3b,side:THREE.DoubleSide,roughness:0.8}));
+  flag.position.set(0.98,18.8,-2); castle.add(flag);
+  castle.userData.flag=flag;
+  /* 瀑布 */
+  const fc=document.createElement('canvas'); fc.width=64; fc.height=256;
+  const fg=fc.getContext('2d');
+  fg.clearRect(0,0,64,256);
+  for(let i=0;i<46;i++){
+    fg.strokeStyle=`rgba(210,240,255,${rand(0.25,0.85)})`;
+    fg.lineWidth=rand(1,3);
+    const x=rand(2,62); fg.beginPath(); fg.moveTo(x,0); fg.lineTo(x+rand(-4,4),256); fg.stroke();
+  }
+  const fallTex=new THREE.CanvasTexture(fc);
+  fallTex.wrapS=fallTex.wrapT=THREE.RepeatWrapping; fallTex.repeat.set(1,2.2);
+  const fall=new THREE.Mesh(new THREE.PlaneGeometry(3.4,24),
+    new THREE.MeshBasicMaterial({map:fallTex,transparent:true,opacity:0.75,depthWrite:false,side:THREE.DoubleSide}));
+  fall.position.set(9.5,-12,7.5); fall.rotation.y=0.6;
+  castle.add(fall);
+  castle.userData.fallTex=fallTex;
+  /* 島下水晶與岩層環 */
+  const crystalMat=new THREE.MeshStandardMaterial({color:0x9fe8ff,emissive:0x3fb8d8,emissiveIntensity:0.75,roughness:0.25,flatShading:true});
+  for(let i=0;i<6;i++){
+    const a=i*1.13+0.4;
+    const cr=new THREE.Mesh(new THREE.OctahedronGeometry(rand(0.7,1.5),0),crystalMat);
+    cr.position.set(Math.cos(a)*rand(4,10),rand(-17,-7),Math.sin(a)*rand(4,10));
+    cr.scale.y=2.1; cr.rotation.z=rand(-0.3,0.3);
+    castle.add(cr);
+  }
+  for(const [ry,rr] of [[-6,12.6],[-12,8.8],[-18,5.0]]){
+    const strata=new THREE.Mesh(new THREE.TorusGeometry(rr,0.5,6,22),
+      new THREE.MeshStandardMaterial({color:0x746452,roughness:1,flatShading:true}));
+    strata.rotation.x=Math.PI/2; strata.position.y=ry; strata.scale.z=0.55;
+    castle.add(strata);
+  }
+  /* 環繞浮石 */
+  castle.userData.rocks=[];
+  for(let i=0;i<8;i++){
+    const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.8,2.1),0),rockMat);
+    rk.userData={a:rand(0,Math.PI*2),r:rand(21,30),y:rand(-9,4),sp:rand(0.05,0.13)};
+    castle.add(rk); castle.userData.rocks.push(rk);
+  }
+}
+scene.add(castle);
+
+/* ================= 雲朵（柔邊 sprite 群） ================= */
+function cloudTexture(){
+  const c=document.createElement('canvas'); c.width=256; c.height=160;
+  const g=c.getContext('2d');
+  for(let i=0;i<26;i++){
+    const x=rand(45,211), y=rand(58,108), r=rand(22,52);
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba(255,255,255,0.55)');
+    gr.addColorStop(0.7,'rgba(248,252,255,0.28)');
+    gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const cloudTex=cloudTexture();
+const clouds=[];
+for(let i=0;i<27;i++){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:cloudTex,transparent:true,depthWrite:false,opacity:rand(0.5,0.9),fog:false}));
+  const s=rand(42,104);
+  sp.scale.set(s,s*0.46,1);
+  sp.position.set(rand(-320,320),rand(52,118),rand(-380,120));
+  sp.userData.drift=rand(0.7,1.9);
+  scene.add(sp); clouds.push(sp);
+}
+
+/* ================= 金色種子環 ================= */
+const rings=[];
+{
+  const ringMat=new THREE.MeshStandardMaterial({color:0xffc81f,emissive:0xff9d00,emissiveIntensity:0.75,roughness:0.25,metalness:0.55});
+  const seedMat=new THREE.MeshStandardMaterial({color:0xffe27a,emissive:0xffb300,emissiveIntensity:1.1,roughness:0.3});
+  for(let i=0;i<16;i++){
+    const g=new THREE.Group();
+    const torus=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.1,10,30),ringMat);
+    torus.castShadow=true; g.add(torus);
+    const seed=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),seedMat);
+    seed.scale.set(0.75,1.15,0.75); g.add(seed);
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:glowTexture('rgba(255,240,180,0.9)','rgba(255,200,80,0.35)'),
+      transparent:true,depthWrite:false}));
+    glow.scale.set(4.4,4.4,1); g.add(glow);
+    const z=-36-i*30;
+    g.userData.z=z;
+    scene.add(g); rings.push(g);
+  }
+}
+function placeRing(g,z){
+  g.userData.z=z;
+  const x=pathX(z)+rand(-1.6,1.6);
+  g.position.set(x,terrainHeight(x,z)+1.55,z);
+  g.visible=true;
+}
+rings.forEach(g=>placeRing(g,g.userData.z));
+
+/* ================= 玩家：單車 + 騎士 + 紅斗篷 ================= */
+const player=new THREE.Group();
+const bike=new THREE.Group();
+player.add(bike);
+scene.add(player);
+const mat=(c,r=0.65,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function tube(parent,a,b,r,material){
+  const dir=new THREE.Vector3().subVectors(b,a);
+  const len=dir.length();
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),material);
+  mesh.position.copy(a).addScaledVector(dir,0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  mesh.castShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+let wheelF,wheelR,crank,legL,legR,shinL,shinR,cape,capeBase,riderBody;
+{
+  const frameMat=mat(0x2e8f86,0.35,0.35);       // 青綠車架
+  const creamMat=mat(0xf6ead2,0.5);
+  const chromeMat=mat(0xd9e2e6,0.25,0.85);
+  const tireMat=mat(0x333a40,0.9);
+  const rearAxle=V(0,0.36,0.58), frontAxle=V(0,0.36,-0.64);
+  const seatTop=V(0,0.98,0.27), headTop=V(0,0.98,-0.44), bb=V(0,0.44,0.04);
+  tube(bike,rearAxle,seatTop,0.032,frameMat);
+  tube(bike,seatTop,headTop,0.036,frameMat);
+  tube(bike,headTop,bb,0.038,frameMat);
+  tube(bike,bb,rearAxle,0.03,frameMat);
+  tube(bike,seatTop,bb,0.032,frameMat);
+  tube(bike,headTop,frontAxle,0.028,chromeMat);
+  tube(bike,V(0,0.9,0.29),seatTop,0.026,chromeMat);
+  /* 擋泥板 */
+  for(const [zc] of [[0.58],[-0.64]]){
+    const fender=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.035,6,18,Math.PI*0.85),creamMat);
+    fender.rotation.y=Math.PI/2; fender.rotation.x=0; fender.rotation.z=0;
+    fender.position.set(0,0.36,zc);
+    fender.rotateX(-0.35);
+    bike.add(fender);
+  }
+  /* 輪組 */
+  function buildWheel(){
+    const w=new THREE.Group();
+    const tire=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.045,10,30),tireMat);
+    tire.rotation.y=Math.PI/2; tire.castShadow=true; w.add(tire);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(0.315,0.016,8,30),chromeMat);
+    rim.rotation.y=Math.PI/2; w.add(rim);
+    for(let i=0;i<10;i++){
+      const a=(i/10)*Math.PI;
+      tube(w,V(0,Math.cos(a)*-0.31,Math.sin(a)*-0.31),V(0,Math.cos(a)*0.31,Math.sin(a)*0.31),0.006,chromeMat);
+    }
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.1,8),chromeMat);
+    hub.rotation.z=Math.PI/2; w.add(hub);
+    return w;
+  }
+  wheelR=buildWheel(); wheelR.position.copy(rearAxle); bike.add(wheelR);
+  wheelF=buildWheel(); wheelF.position.copy(frontAxle); bike.add(wheelF);
+  /* 把手、座墊、籃子、車鈴 */
+  tube(bike,headTop,V(0,1.1,-0.47),0.026,chromeMat);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.58,8),chromeMat);
+  bar.rotation.z=Math.PI/2; bar.position.set(0,1.1,-0.47); bar.castShadow=true; bike.add(bar);
+  for(const sx of [-1,1]){
+    const grip=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.13,8),mat(0x8a5a34,0.8));
+    grip.rotation.z=Math.PI/2; grip.position.set(sx*0.26,1.1,-0.47); bike.add(grip);
+    tube(bike,V(sx*0.29,1.1,-0.47),V(sx*0.33,1.06,-0.38),0.018,chromeMat);
+  }
+  const bellMesh=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8,0,Math.PI*2,0,Math.PI/2),
+    mat(0xffd83d,0.25,0.7));
+  bellMesh.position.set(0.14,1.13,-0.47); bike.add(bellMesh);
+  const saddle=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),mat(0x8a5a34,0.75));
+  saddle.scale.set(0.85,0.32,1.25); saddle.position.set(0,1.02,0.3); saddle.castShadow=true; bike.add(saddle);
+  const basket=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.18,0.3,10,1,true),
+    new THREE.MeshStandardMaterial({color:0xc49a63,roughness:0.95,side:THREE.DoubleSide}));
+  basket.position.set(0,0.86,-0.72); basket.castShadow=true; bike.add(basket);
+  const basketBase=new THREE.Mesh(new THREE.CircleGeometry(0.18,10),mat(0xa87c46,0.95));
+  basketBase.rotation.x=-Math.PI/2; basketBase.position.set(0,0.72,-0.72); bike.add(basketBase);
+  for(let i=0;i<6;i++){
+    const fl=new THREE.Mesh(new THREE.IcosahedronGeometry(0.07,0),
+      mat([0xffc81f,0xffffff,0xff9ecb][i%3],0.7));
+    fl.position.set(rand(-0.14,0.14),1.02,-0.72+rand(-0.13,0.13)); bike.add(fl);
+  }
+  /* 踏板曲柄 */
+  crank=new THREE.Group(); crank.position.copy(bb); bike.add(crank);
+  const chainRing=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.018,8,20),chromeMat);
+  chainRing.rotation.y=Math.PI/2; crank.add(chainRing);
+  for(const sx of [-1,1]){
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.36,0.045),chromeMat);
+    arm.position.x=sx*0.09; crank.add(arm);
+    const pedal=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.03,0.11),tireMat);
+    pedal.position.set(sx*0.17,sx>0?0.18:-0.18,0); pedal.name='pedal'+sx; crank.add(pedal);
+  }
+
+  /* ---- 騎士 ---- */
+  riderBody=new THREE.Group(); bike.add(riderBody);
+  const skin=mat(0xf2c49b,0.7), shirt=mat(0xf6ead2,0.85),
+        vest=mat(0xe8a33d,0.8), pants=mat(0x4a6b8a,0.85), hairM=mat(0x4a3220,0.9);
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.21,0.42,6,12),vest);
+  torso.position.set(0,1.42,0.1); torso.rotation.x=0.42; torso.castShadow=true; riderBody.add(torso);
+  const shirtTop=new THREE.Mesh(new THREE.CapsuleGeometry(0.2,0.2,6,12),shirt);
+  shirtTop.position.set(0,1.56,0.0); shirtTop.rotation.x=0.42; riderBody.add(shirtTop);
+  const hips=new THREE.Mesh(new THREE.SphereGeometry(0.21,12,10),pants);
+  hips.scale.set(1,0.78,1); hips.position.set(0,1.13,0.27); hips.castShadow=true; riderBody.add(hips);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.21,18,14),skin);
+  head.position.set(0,1.86,-0.06); head.castShadow=true; riderBody.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.215,18,12,0,Math.PI*2,0,Math.PI*0.55),hairM);
+  hair.position.set(0,1.89,-0.045); hair.rotation.x=-0.35; riderBody.add(hair);
+  for(const sx of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.022,8,6),mat(0x2b2118,0.5));
+    eye.position.set(sx*0.075,1.87,-0.255); riderBody.add(eye);
+    const cheek=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,6),mat(0xf6a58e,0.9));
+    cheek.scale.set(1,0.6,0.4); cheek.position.set(sx*0.13,1.8,-0.22); riderBody.add(cheek);
+  }
+  /* 草帽 */
+  const hatMat=mat(0xe8cf8f,0.9);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.37,0.39,0.03,20),hatMat);
+  brim.position.set(0,2.0,-0.05); brim.rotation.x=0.14; brim.castShadow=true; riderBody.add(brim);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(0.2,14,10,0,Math.PI*2,0,Math.PI/2),hatMat);
+  crown.position.set(0,2.0,-0.05); crown.rotation.x=0.14; riderBody.add(crown);
+  const ribbon=new THREE.Mesh(new THREE.TorusGeometry(0.205,0.035,8,20),mat(0xe23b3b,0.8));
+  ribbon.rotation.x=Math.PI/2-0.14; ribbon.position.set(0,2.02,-0.055); riderBody.add(ribbon);
+  /* 手臂 */
+  for(const sx of [-1,1]){
+    const shoulder=V(sx*0.23,1.6,0.02), elbow=V(sx*0.34,1.32,-0.2), hand=V(sx*0.27,1.11,-0.46);
+    tube(riderBody,shoulder,elbow,0.075,shirt);
+    tube(riderBody,elbow,hand,0.06,skin);
+    const handMesh=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8),skin);
+    handMesh.position.copy(hand); riderBody.add(handMesh);
+  }
+  /* 腿（髖部樞紐 + 膝部樞紐） */
+  function buildLeg(sx){
+    const hip=new THREE.Group(); hip.position.set(sx*0.14,1.12,0.26); riderBody.add(hip);
+    const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.3,5,10),pants);
+    thigh.position.y=-0.22; thigh.castShadow=true; hip.add(thigh);
+    const knee=new THREE.Group(); knee.position.y=-0.45; hip.add(knee);
+    const shin=new THREE.Mesh(new THREE.CapsuleGeometry(0.065,0.3,5,10),skin);
+    shin.position.y=-0.22; shin.castShadow=true; knee.add(shin);
+    const shoe=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.07,0.26),mat(0xc94f4f,0.7));
+    shoe.position.set(0,-0.46,-0.05); knee.add(shoe);
+    return {hip,knee};
+  }
+  const L=buildLeg(-1), R=buildLeg(1);
+  legL=L.hip; shinL=L.knee; legR=R.hip; shinR=R.knee;
+
+  /* ---- 紅斗篷（頂點波浪） ---- */
+  const capeGeo=new THREE.PlaneGeometry(0.78,1.25,10,14);
+  capeGeo.translate(0,-0.625,0);
+  capeBase=capeGeo.attributes.position.array.slice();
+  cape=new THREE.Mesh(capeGeo,new THREE.MeshStandardMaterial({
+    color:0xd92b2b,roughness:0.75,side:THREE.DoubleSide}));
+  cape.position.set(0,1.66,0.14);
+  cape.castShadow=true;
+  riderBody.add(cape);
+  const clasp=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),mat(0xffd83d,0.3,0.6));
+  clasp.position.set(0,1.64,-0.16); riderBody.add(clasp);
+}
+function updateCape(t,speed){
+  const pos=cape.geometry.attributes.position;
+  const flow=clamp(speed/9.5,0.12,1.3);
+  cape.rotation.x=-(0.28+flow*1.02);
+  for(let i=0;i<pos.count;i++){
+    const bx=capeBase[i*3], by=capeBase[i*3+1];
+    const v=-by/1.25;                              // 0 上緣 → 1 下擺
+    const wave=Math.sin(t*(6+speed*0.9)-v*7+bx*4)*0.11*v*flow
+              +Math.sin(t*3.1-v*3.5)*0.05*v;
+    pos.setZ(i,wave);
+    pos.setX(i,bx*(0.52+v*(0.55+0.4*flow)));
+    pos.setY(i,by+Math.sin(t*4.2+bx*5)*0.03*v*flow);
+  }
+  pos.needsUpdate=true;
+  cape.geometry.computeVertexNormals();
+}
+
+/* ================= 氛圍粒子：花粉 + 速度線 + 飛鳥 ================= */
+function makePoints(count,size,color,opacity){
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(count*3),3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({
+    size,color,transparent:true,opacity,depthWrite:false,
+    map:glowTexture('rgba(255,255,255,1)','rgba(255,255,255,0.25)'),
+    blending:THREE.AdditiveBlending,sizeAttenuation:true}));
+  pts.frustumCulled=false;
+  scene.add(pts);
+  return pts;
+}
+const POLLEN=260;
+const pollen=makePoints(POLLEN,0.14,0xffe9a3,0.75);
+const pollenData=[];
+for(let i=0;i<POLLEN;i++) pollenData.push({x:rand(-45,45),y:rand(0.4,5.5),z:rand(-70,18),ph:rand(0,9)});
+const STREAKS=180;
+const streaks=makePoints(STREAKS,0.09,0xffffff,0);
+const streakData=[];
+for(let i=0;i<STREAKS;i++) streakData.push({x:rand(-9,9),y:rand(0.2,4.2),z:rand(-26,4)});
+
+const birds=[];
+{
+  const birdMat=new THREE.MeshBasicMaterial({color:0x33506b,side:THREE.DoubleSide});
+  for(let i=0;i<7;i++){
+    const b=new THREE.Group();
+    for(const sx of [-1,1]){
+      const wing=new THREE.Mesh(new THREE.PlaneGeometry(1.15,0.3),birdMat);
+      wing.geometry.translate(sx*0.57,0,0);
+      wing.name='w'+sx; b.add(wing);
+    }
+    b.userData={a:rand(0,9),r:rand(46,86),h:rand(30,48),sp:rand(0.045,0.08),ph:rand(0,9)};
+    scene.add(b); birds.push(b);
+  }
+}
+
+/* ================= 音效（WebAudio 合成） ================= */
+let audioCtx=null, masterGain=null, windGain=null, windFilter=null,
+    tireGain=null, tireFilter=null, muted=false, nextBird=0;
+function initAudio(){
+  if(audioCtx) { audioCtx.resume?.(); return; }
+  try{
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    masterGain=audioCtx.createGain(); masterGain.gain.value=0.9;
+    masterGain.connect(audioCtx.destination);
+    const noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+    const data=noiseBuf.getChannelData(0);
+    let last=0;
+    for(let i=0;i<data.length;i++){ const w=Math.random()*2-1; last=(last+0.03*w)/1.03; data[i]=last*3.2; }
+    function noiseLoop(filterType,freq,q){
+      const src=audioCtx.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+      const f=audioCtx.createBiquadFilter(); f.type=filterType; f.frequency.value=freq; f.Q.value=q;
+      const g=audioCtx.createGain(); g.gain.value=0;
+      src.connect(f); f.connect(g); g.connect(masterGain); src.start();
+      return {f,g};
+    }
+    const wind=noiseLoop('bandpass',520,0.55); windFilter=wind.f; windGain=wind.g;
+    const tire=noiseLoop('lowpass',900,0.4); tireFilter=tire.f; tireGain=tire.g;
+  }catch(e){ audioCtx=null; }
+}
+function tone(freq,dur,type='sine',vol=0.16,slideTo=null,delay=0){
+  if(!audioCtx||muted) return;
+  try{
+    const t0=audioCtx.currentTime+delay;
+    const osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+    osc.type=type; osc.frequency.setValueAtTime(freq,t0);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(vol,t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(t0); osc.stop(t0+dur+0.05);
+  }catch(e){}
+}
+function ringBell(){ tone(2093,0.85,'sine',0.14); tone(2637,0.6,'sine',0.08,null,0.02); tone(1568,0.35,'triangle',0.05); }
+function collectChime(){ tone(1046,0.4,'sine',0.13); tone(1318,0.45,'sine',0.13,null,0.07); tone(1568,0.6,'sine',0.12,null,0.14); }
+function birdChirp(){
+  const base=rand(2300,3400), n=2+Math.floor(rand(0,3));
+  for(let i=0;i<n;i++) tone(base*rand(0.95,1.12),0.13,'sine',0.035,base*rand(1.15,1.35),i*0.17);
+}
+
+/* ================= 輸入 ================= */
+const keys={};
+let started=false, paused=false;
+addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  keys[e.code]=true;
+  if(e.code==='Space'&&started&&!paused&&!e.repeat) ringBell();
+  if((e.code==='Escape'||e.code==='KeyP')&&started) togglePause();
+  if(!started&&(e.code==='Enter'||e.code==='Space'||e.code==='KeyW')) startGame();
+});
+addEventListener('keyup',e=>{ keys[e.code]=false; });
+const touchState={left:false,right:false,pedal:false,brake:false};
+function bindTouch(id,prop){
+  const el=document.getElementById(id);
+  const on=e=>{ e.preventDefault(); touchState[prop]=true; };
+  const off=e=>{ e.preventDefault(); touchState[prop]=false; };
+  el.addEventListener('pointerdown',on);
+  el.addEventListener('pointerup',off);
+  el.addEventListener('pointerleave',off);
+  el.addEventListener('pointercancel',off);
+}
+bindTouch('tLeft','left'); bindTouch('tRight','right');
+bindTouch('tPedal','pedal'); bindTouch('tBrake','brake');
+let orbitYaw=0, orbitPitch=0, dragging=false, lastPX=0, lastPY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{ dragging=true; lastPX=e.clientX; lastPY=e.clientY; });
+addEventListener('pointermove',e=>{
+  if(!dragging) return;
+  orbitYaw=clamp(orbitYaw-(e.clientX-lastPX)*0.005,-1.25,1.25);
+  orbitPitch=clamp(orbitPitch+(e.clientY-lastPY)*0.0035,-0.28,0.55);
+  lastPX=e.clientX; lastPY=e.clientY;
+});
+addEventListener('pointerup',()=>{ dragging=false; });
+
+/* ================= 遊戲狀態與 UI ================= */
+const el=id=>document.getElementById(id);
+let heading=0, speed=0, steerSmooth=0, crankAngle=0, lean=0;
+let score=0, distance=0, elapsed=0, boostMeter=1, toastTimer=0;
+const playerPos=new THREE.Vector3(pathX(0),0,0);
+playerPos.y=terrainHeight(playerPos.x,playerPos.z);
+const camPos=new THREE.Vector3(playerPos.x+3,playerPos.y+3.4,playerPos.z+10.5);
+const camLook=new THREE.Vector3().copy(playerPos);
+function showToast(text){
+  const t=el('toast'); t.textContent=text;
+  t.style.opacity='1'; t.style.transform='translate(-50%,-12px)';
+  toastTimer=1.15;
+}
+function startGame(){
+  if(started) return;
+  started=true;
+  initAudio();
+  el('start').classList.add('hidden');
+}
+el('start').addEventListener('click',startGame);
+function togglePause(force){
+  if(!started) return;
+  paused=force!==undefined?force:!paused;
+  el('pause').classList.toggle('hidden',!paused);
+}
+el('pauseBtn').addEventListener('click',()=>togglePause());
+el('resumeBtn').addEventListener('click',()=>togglePause(false));
+el('restartBtn').addEventListener('click',()=>{
+  heading=0; speed=0; score=0; distance=0; elapsed=0; boostMeter=1; steerSmooth=0;
+  playerPos.set(pathX(0),0,0);
+  playerPos.y=terrainHeight(playerPos.x,playerPos.z);
+  camPos.set(playerPos.x+3,playerPos.y+3.4,playerPos.z+10.5);
+  rings.forEach((g,i)=>placeRing(g,-36-i*30));
+  poles.forEach((p,i)=>{ p.z=24-i*POLE_GAP; placePole(p); });
+  recyclePoles.done=false;
+  terSnapX=1e9; pathBuiltZ=1e9;
+  togglePause(false);
+  showToast('重新出發');
+});
+el('muteBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  muted=!muted;
+  if(masterGain) masterGain.gain.value=muted?0:0.9;
+  el('muteBtn').textContent=muted?'聲音：關':'聲音：開';
+});
+let qualityHigh=true;
+el('qualityBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  qualityHigh=!qualityHigh;
+  el('qualityBtn').textContent=qualityHigh?'畫質：高':'畫質：中';
+  renderer.setPixelRatio(qualityHigh?Math.min(devicePixelRatio,2):1.2);
+  sun.shadow.mapSize.set(qualityHigh?2048:1024,qualityHigh?2048:1024);
+  if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; }
+  sunflowers.mesh.count=qualityHigh?950:560;
+  grass.mesh.count=qualityHigh?2100:1100;
+  flowers.mesh.count=qualityHigh?420:220;
+  el('grain').style.display=qualityHigh?'':'none';
+});
+
+/* ================= 主迴圈 ================= */
+const clock=new THREE.Clock();
+let simT=0, hudTick=0;
+function fmtTime(s){
+  const m=Math.floor(s/60), ss=Math.floor(s%60);
+  return m+':'+String(ss).padStart(2,'0');
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05);
+  if(paused){ renderer.render(scene,camera); return; }
+  simT+=dt;
+  windUniform.value=simT;
+
+  /* ---- 輸入與物理 ---- */
+  const pedalIn=started&&((keys.KeyW||keys.ArrowUp||touchState.pedal)?1:0);
+  const brakeIn=started&&((keys.KeyS||keys.ArrowDown||touchState.brake)?1:0);
+  const steerIn=started?(((keys.KeyA||keys.ArrowLeft||touchState.left)?-1:0)+((keys.KeyD||keys.ArrowRight||touchState.right)?1:0)):0;
+  const boostIn=started&&(keys.ShiftLeft||keys.ShiftRight)&&boostMeter>0.02&&pedalIn;
+  const offroad=!onPath(playerPos.x,playerPos.z);
+  const maxSpeed=boostIn?21:(offroad?7.5:14.5);
+  steerSmooth=lerp(steerSmooth,steerIn,1-Math.exp(-dt*7));
+  if(pedalIn){
+    const headroom=clamp(1-speed/(maxSpeed*1.25),0.12,1);
+    speed+=(boostIn?8.5:5.2)*headroom*dt;
+  }
+  if(boostIn) boostMeter=Math.max(0,boostMeter-dt*0.32);
+  else boostMeter=Math.min(1,boostMeter+dt*0.07);
+  if(brakeIn) speed-=11*dt;
+  /* 坡度重力 + 阻力 */
+  const fwdX=Math.sin(heading), fwdZ=-Math.cos(heading);
+  const hAhead=terrainHeight(playerPos.x+fwdX*2.2,playerPos.z+fwdZ*2.2);
+  const hBehind=terrainHeight(playerPos.x-fwdX*2.2,playerPos.z-fwdZ*2.2);
+  const slope=(hAhead-hBehind)/4.4;
+  speed-=slope*6.5*dt*(speed>0.1?1:0.35);
+  speed-=speed*(offroad?0.55:0.16)*dt;
+  if(!pedalIn) speed-=0.55*dt;
+  speed=clamp(speed,0,23);
+  if(speed>maxSpeed&&!boostIn) speed=Math.max(maxSpeed,speed-6*dt);
+  /* 轉向：速度越快越穩、越慢越靈活 */
+  const steerAuthority=clamp(speed/4.5,0,1)*(1.15-clamp(speed/24,0,0.45));
+  heading+=steerSmooth*1.55*steerAuthority*dt;
+  playerPos.x+=Math.sin(heading)*speed*dt;
+  playerPos.z+=-Math.cos(heading)*speed*dt;
+  distance+=speed*dt;
+  if(started) elapsed+=dt;
+  const groundY=terrainHeight(playerPos.x,playerPos.z);
+  const bump=Math.sin(distance*2.6)*0.012*clamp(speed/10,0,1)*(offroad?2.6:1)
+           + Math.sin(distance*7.3)*0.006*clamp(speed/12,0,1)*(offroad?2:0.6);
+  playerPos.y=lerp(playerPos.y,groundY,1-Math.exp(-dt*14));
+  player.position.set(playerPos.x,playerPos.y+bump,playerPos.z);
+  player.rotation.y=-heading;
+  lean=lerp(lean,-steerSmooth*clamp(speed/13,0,1)*0.42,1-Math.exp(-dt*6));
+  bike.rotation.z=lean;
+  bike.rotation.x=lerp(bike.rotation.x,Math.atan(slope)*0.85,1-Math.exp(-dt*8));
+
+  /* ---- 車輪 / 踏板 / 腿 / 斗篷 ---- */
+  const wheelSpin=speed/0.36*dt;
+  wheelF.rotation.x-=wheelSpin; wheelR.rotation.x-=wheelSpin;
+  crankAngle-=dt*(pedalIn?clamp(speed*0.85,2.2,11):speed*0.35);
+  crank.rotation.x=crankAngle;
+  const pedalAmp=pedalIn||speed>1?1:0.25;
+  legL.rotation.x=-0.55+Math.sin(crankAngle)*0.62*pedalAmp;
+  legR.rotation.x=-0.55+Math.sin(crankAngle+Math.PI)*0.62*pedalAmp;
+  shinL.rotation.x=0.75+Math.cos(crankAngle)*0.55*pedalAmp;
+  shinR.rotation.x=0.75+Math.cos(crankAngle+Math.PI)*0.55*pedalAmp;
+  riderBody.position.y=Math.sin(crankAngle*2)*0.022*(pedalIn?1:0.3);
+  riderBody.rotation.z=lean*0.35;
+  updateCape(simT,speed);
+
+  /* ---- 世界回收 ---- */
+  updateTerrain(playerPos.x,playerPos.z);
+  updatePath(playerPos.z);
+  sunflowers.recycle(playerPos.x,playerPos.z);
+  grass.recycle(playerPos.x,playerPos.z);
+  flowers.recycle(playerPos.x,playerPos.z);
+  trees.recycle(playerPos.x,playerPos.z);
+  recyclePoles(playerPos.z);
+  sky.position.copy(playerPos);
+  sun.position.copy(playerPos).add(SUN_OFF);
+  sun.target.position.copy(playerPos);
+  sunSprite.position.copy(playerPos).addScaledVector(SUN_OFF,7.5);
+  for(const c of clouds){
+    c.position.x+=c.userData.drift*dt;
+    if(c.position.z>playerPos.z+130) c.position.z-=520;
+    if(c.position.z<playerPos.z-430) c.position.z+=520;
+    if(c.position.x>playerPos.x+360) c.position.x-=720;
+    if(c.position.x<playerPos.x-360) c.position.x+=720;
+  }
+  /* 城堡：永遠在遠方天際，緩慢漂浮 */
+  const castleTarget=new THREE.Vector3(
+    playerPos.x+Math.sin(heading)*30+36,
+    playerPos.y+37+Math.sin(simT*0.32)*2.2,
+    playerPos.z-Math.cos(heading)*30-148);
+  castle.position.lerp(castleTarget,1-Math.exp(-dt*0.55));
+  castle.rotation.y=Math.sin(simT*0.05)*0.16+0.35;
+  castle.userData.fallTex.offset.y-=dt*0.85;
+  for(const rk of castle.userData.rocks){
+    rk.userData.a+=dt*rk.userData.sp;
+    rk.position.set(Math.cos(rk.userData.a)*rk.userData.r,
+      rk.userData.y+Math.sin(simT*0.7+rk.userData.a*3)*1.1,
+      Math.sin(rk.userData.a)*rk.userData.r);
+    rk.rotation.x+=dt*0.14; rk.rotation.y+=dt*0.1;
+  }
+  const flag=castle.userData.flag;
+  {
+    const fp=flag.geometry.attributes.position;
+    for(let i=0;i<fp.count;i++){
+      const fx=fp.getX(i);
+      fp.setZ(i,Math.sin(simT*5-fx*3.2)*0.13*(fx+0.95)/1.9);
+    }
+    fp.needsUpdate=true;
+  }
+  /* 飛鳥 */
+  for(const b of birds){
+    const u=b.userData; u.a+=dt*u.sp;
+    b.position.set(playerPos.x+Math.cos(u.a)*u.r,
+      playerPos.y+u.h+Math.sin(simT*0.8+u.ph)*1.6,
+      playerPos.z+Math.sin(u.a)*u.r-40);
+    b.rotation.y=-u.a;
+    const flap=Math.sin(simT*7+u.ph)*0.55;
+    b.children[0].rotation.z=flap; b.children[1].rotation.z=-flap;
+  }
+  /* 花粉 */
+  {
+    const arr=pollen.geometry.attributes.position.array;
+    for(let i=0;i<POLLEN;i++){
+      const p=pollenData[i];
+      p.x+=Math.sin(simT*0.9+p.ph)*dt*0.7+dt*0.55;
+      p.y+=Math.cos(simT*1.3+p.ph)*dt*0.32;
+      let wx=playerPos.x+p.x, wz=playerPos.z+p.z;
+      if(p.x>48)p.x-=96; if(p.z>20)p.z-=92; if(p.z<-74)p.z+=92;
+      arr[i*3]=wx; arr[i*3+1]=terrainHeight(wx,wz)+p.y; arr[i*3+2]=wz;
+    }
+    pollen.geometry.attributes.position.needsUpdate=true;
+  }
+  /* 速度線 */
+  {
+    const arr=streaks.geometry.attributes.position.array;
+    const show=clamp((speed-9)/11,0,1);
+    streaks.material.opacity=show*0.55;
+    for(let i=0;i<STREAKS;i++){
+      const s=streakData[i];
+      s.z+=speed*dt*1.9;
+      if(s.z>5){ s.z=-26; s.x=rand(-9,9); s.y=rand(0.2,4.2); }
+      const sideX=Math.cos(heading), sideZ=Math.sin(heading);
+      arr[i*3]  =playerPos.x+Math.sin(heading)*(-s.z)+sideX*s.x;
+      arr[i*3+1]=playerPos.y+s.y;
+      arr[i*3+2]=playerPos.z-Math.cos(heading)*(-s.z)+sideZ*s.x;
+    }
+    streaks.geometry.attributes.position.needsUpdate=true;
+  }
+
+  /* ---- 收集金色種子 ---- */
+  let farthestZ=Math.min(...rings.map(g=>g.userData.z));
+  for(const g of rings){
+    g.rotation.y+=dt*2.1;
+    g.position.y=terrainHeight(g.position.x,g.position.z)+1.55+Math.sin(simT*2.4+g.userData.z)*0.14;
+    const dx=g.position.x-playerPos.x, dz=g.position.z-playerPos.z;
+    if(started&&g.visible&&dx*dx+dz*dz<3.6){
+      g.visible=false; score++; boostMeter=Math.min(1,boostMeter+0.3);
+      collectChime(); showToast('+1 金色種子　共 '+score+' 顆');
+      placeRing(g,farthestZ-30); farthestZ-=30;
+    }else if(g.userData.z>playerPos.z+18){
+      placeRing(g,farthestZ-30); farthestZ-=30;
+    }
+  }
+
+  /* ---- 鏡頭：lag + look-ahead + 環顧 ---- */
+  if(!dragging){ orbitYaw=lerp(orbitYaw,0,1-Math.exp(-dt*0.7)); orbitPitch=lerp(orbitPitch,0,1-Math.exp(-dt*0.7)); }
+  const camDist=7.4+clamp(speed/21,0,1)*2.8;
+  const camAngle=heading+orbitYaw;
+  const desiredCam=new THREE.Vector3(
+    playerPos.x-Math.sin(camAngle)*camDist+Math.cos(camAngle)*0.65,
+    playerPos.y+2.65+orbitPitch*7+clamp(speed/21,0,1)*0.55,
+    playerPos.z+Math.cos(camAngle)*camDist+Math.sin(camAngle)*0.65);
+  const camGround=terrainHeight(desiredCam.x,desiredCam.z)+1.1;
+  if(desiredCam.y<camGround) desiredCam.y=camGround;
+  camPos.lerp(desiredCam,1-Math.exp(-dt*(started?3.4:1.6)));
+  camera.position.copy(camPos);
+  camera.position.y+=Math.sin(distance*2.6)*0.02*clamp(speed/12,0,1)*(offroad?2:1);
+  const lookTarget=new THREE.Vector3(
+    playerPos.x+Math.sin(heading)*clamp(speed*0.55,1.5,9),
+    playerPos.y+1.55,
+    playerPos.z-Math.cos(heading)*clamp(speed*0.55,1.5,9));
+  camLook.lerp(lookTarget,1-Math.exp(-dt*5));
+  camera.lookAt(camLook);
+  const targetFov=60+clamp(speed/21,0,1)*11+(boostIn?3:0);
+  if(Math.abs(camera.fov-targetFov)>0.02){
+    camera.fov=lerp(camera.fov,targetFov,1-Math.exp(-dt*3.2));
+    camera.updateProjectionMatrix();
+  }
+
+  /* ---- 音效層次 ---- */
+  if(audioCtx&&!muted){
+    const sf=clamp(speed/18,0,1);
+    windGain.gain.setTargetAtTime(0.015+sf*0.16,audioCtx.currentTime,0.15);
+    windFilter.frequency.setTargetAtTime(380+sf*950,audioCtx.currentTime,0.2);
+    tireGain.gain.setTargetAtTime(clamp(speed/14,0,1)*(offroad?0.05:0.028),audioCtx.currentTime,0.12);
+    tireFilter.frequency.setTargetAtTime(offroad?520:1150,audioCtx.currentTime,0.2);
+    if(started&&simT>nextBird){ birdChirp(); nextBird=simT+rand(3.5,9); }
+  }
+
+  /* ---- HUD ---- */
+  hudTick+=dt;
+  if(hudTick>0.08){
+    hudTick=0;
+    el('speed').textContent=Math.round(speed*3.6);
+    el('score').textContent=score;
+    el('dist').textContent=Math.round(distance);
+    el('time').textContent=fmtTime(elapsed);
+    el('boostBar').style.width=(boostMeter*100)+'%';
+  }
+  if(toastTimer>0){
+    toastTimer-=dt;
+    if(toastTimer<=0){ el('toast').style.opacity='0'; el('toast').style.transform='translate(-50%,0)'; }
+  }
+  renderer.render(scene,camera);
+}
+
+/* ================= 初始化 ================= */
+updateTerrain(playerPos.x,playerPos.z);
+updatePath(playerPos.z);
+recyclePoles(playerPos.z);
+castle.position.set(playerPos.x+36,playerPos.y+37,playerPos.z-148);
+castle.scale.setScalar(1.18);
+camera.position.copy(camPos);
+camera.lookAt(playerPos.x,playerPos.y+1.5,playerPos.z-6);
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+animate();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  el('loading').classList.add('hidden');
+  setTimeout(()=>el('loading').remove(),900);
+}));
+</script>
+</body>
+</html>

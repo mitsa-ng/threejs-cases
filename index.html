@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three.js Cases · 四個 3D 案例</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(160deg,#0b1026,#16213e 55%,#1d3557);color:#f1faee;min-height:100vh;padding:48px 20px}
+  .wrap{max-width:1020px;margin:0 auto}
+  h1{font-size:clamp(28px,5vw,44px);letter-spacing:.04em}
+  .sub{opacity:.75;margin:10px 0 36px;line-height:1.7}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+  a.card{display:block;text-decoration:none;color:inherit;border-radius:18px;padding:26px 22px;min-height:210px;position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;border:1px solid rgba(255,255,255,.14)}
+  a.card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .num{font-size:13px;letter-spacing:.3em;opacity:.8}
+  .card h2{font-size:23px;margin:12px 0 4px}
+  .en{font-size:13px;letter-spacing:.14em;opacity:.85;text-transform:uppercase}
+  .card p{margin-top:14px;font-size:14px;line-height:1.75;opacity:.92}
+  .go{position:absolute;left:22px;bottom:20px;font-size:14px;font-weight:700}
+  .c1{background:linear-gradient(155deg,#f4a261,#e9c46a 55%,#2a9d8f)}
+  .c2{background:linear-gradient(155deg,#1a1a2e,#3a2e4f 60%,#6d597a)}
+  .c3{background:linear-gradient(155deg,#ff7b54,#ffb26b 55%,#ffd56b);color:#3d2c1e}
+  .c4{background:linear-gradient(155deg,#48cae4,#90e0ef 55%,#ffb7c5);color:#173a4d}
+  footer{margin-top:36px;font-size:13px;opacity:.65;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Three.js Cases :3</h1>
+  <p class="sub">四個程序化 3D 案例，模型、材質、音效全部用程式生成，沒有外部素材。點卡片直接玩。</p>
+  <div class="grid">
+    <a class="card c1" href="01-sunflower-cycling/">
+      <div class="num">CASE 01</div><h2>向日葵花田騎行</h2><div class="en">Sunflower Cycling</div>
+      <p>吉卜力風第三人稱騎行：無盡向日葵田、丘陵土路、電線杆、漂浮城堡島，還有飄揚的紅披風。</p>
+      <span class="go">開始騎 →</span>
+    </a>
+    <a class="card c2" href="02-dark-cathedral/">
+      <div class="num">CASE 02</div><h2>魂系大教堂</h2><div class="en">Dark Cathedral</div>
+      <p>暗黑奇幻 RPG：殘破哥德大教堂、巨像、淹水庭院、濃霧，鎧甲騎士在篝火旁醒來。</p>
+      <span class="go">踏入霧中 →</span>
+    </a>
+    <a class="card c3" href="03-pelican-vice/">
+      <div class="num">CASE 03</div><h2>鵜鶘 GTA</h2><div class="en">Pelican Vice</div>
+      <p>鵜鶘騎車搶車踢人，海濱大道狂飆，巡邏在後面追，羽毛滿天飛。搶越多賺越多。</p>
+      <span class="go">上車搶劫 →</span>
+    </a>
+    <a class="card c4" href="04-ocean-terminus/">
+      <div class="num">CASE 04</div><h2>海之終站</h2><div class="en">The Ocean Terminus</div>
+      <p>日式二次元海上車站：透明淺海、水下鐵軌、櫻花飄落，列車緩緩駛向海天盡頭。</p>
+      <span class="go">去車站 →</span>
+    </a>
+  </div>
+  <footer>操作方式寫在各案例畫面裡。建議用桌機 Chrome 遊玩，案例 1–3 也有手機觸控按鈕。</footer>
+</div>
+</body>
+</html>
