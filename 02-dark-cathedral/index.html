@@ -76,7 +76,29 @@
   .tbtn:active{background:rgba(150,100,40,.6)}
   #tAtk{right:26px;bottom:104px;width:78px;height:78px;font-size:15px}
   #tRoll{right:118px;bottom:74px}#tFlask{right:34px;bottom:198px}#tAct{right:122px;bottom:158px}
+  #objective{top:86px;left:22px;max-width:min(340px,72vw);opacity:0;transition:opacity .6s;background:rgba(5,8,14,.42);border-left:2px solid #c9b37e;padding:10px 14px;backdrop-filter:blur(3px)}
+  #objective .act{font-size:10px;letter-spacing:.5em;color:#b7a97f}
+  #objective .txt{font-size:13.5px;line-height:1.85;letter-spacing:.1em;color:#f0e6cf;margin-top:4px;white-space:pre-line}
+  #dialogue{position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:12;width:min(680px,92vw);background:linear-gradient(180deg,rgba(8,10,16,.88),rgba(4,6,10,.94));border:1px solid rgba(216,199,154,.55);padding:20px 26px 16px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  #dialogue.on{opacity:1;pointer-events:auto}
+  #dialogue .who{font-size:11px;letter-spacing:.55em;color:#f3c96b;margin-bottom:8px}
+  #dialogue .line{font-size:16.5px;line-height:1.95;letter-spacing:.12em;color:#f4ead0;min-height:64px}
+  #dialogue .next{text-align:right;font-size:11px;letter-spacing:.3em;color:#b7a97f;margin-top:8px;animation:flick 1s infinite alternate}
+  #dialogue .skip{position:absolute;top:10px;right:14px;background:none;border:none;color:#9fb4c4;font-family:inherit;font-size:11px;letter-spacing:.25em;cursor:pointer}
+  #actcard{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.25),rgba(0,0,0,.88));opacity:0;pointer-events:none;transition:opacity 1s;text-align:center}
+  #actcard.on{opacity:1}
+  #actcard .k{font-size:12px;letter-spacing:.8em;text-indent:.8em;color:#b7a97f}
+  #actcard .t{font-size:clamp(34px,7vw,62px);letter-spacing:.4em;text-indent:.4em;color:#f4ead0;margin-top:16px}
+  #actcard .s{font-size:12px;letter-spacing:.5em;text-indent:.5em;color:#9fb4c4;margin-top:14px}
+  #subtitle{left:50%;bottom:19%;transform:translateX(-50%);font-size:16px;letter-spacing:.22em;color:#ffe9b8;opacity:0;transition:opacity .4s;white-space:nowrap}
+  #endingStats{font-size:15px;line-height:2.2;letter-spacing:.22em;color:#e8e0cc;margin-top:22px}
+  #endingStats b{color:#f3c96b}
+  .menubtns{display:flex;flex-direction:column;align-items:center}
+  .bigbtn:disabled{opacity:.35;cursor:default}
+  body:not(.playing) #objective{opacity:0!important}
   @media (max-width:640px){
+    #objective{top:122px;left:14px;padding:8px 11px}#objective .txt{font-size:12px}
+    #dialogue .line{font-size:14.5px;min-height:56px}
     #place h1{font-size:15px}#place .rule{width:140px}
     #bars{left:16px;bottom:18px;width:46vw}
     #souls .n{font-size:21px}#sysbtns{top:66px;right:16px}
@@ -112,6 +134,10 @@
 <div class="hud" id="toast"><div class="big" id="toastBig"></div><div class="sub" id="toastSub"></div></div>
 <div class="hud" id="bossbar"><div class="name">守 門 騎 士 · 奧 德 里 克</div><div class="wrap"><div id="bosshp"></div></div></div>
 <div class="hud" id="lockmark"></div>
+<div class="hud" id="objective"><div class="act" id="objAct"></div><div class="txt" id="objTxt"></div></div>
+<div class="hud" id="subtitle"></div>
+<div id="dialogue"><button class="skip" id="dlgSkip" type="button">跳過 ≫</button><div class="who" id="dlgWho"></div><div class="line" id="dlgLine"></div><div class="next">點擊 / 空白鍵 繼續 ▾</div></div>
+<div id="actcard"><div class="k" id="actK"></div><div class="t" id="actT"></div><div class="s" id="actS"></div></div>
 
 <div id="touch">
   <div id="joy"><div id="joyKnob"></div></div>
@@ -131,19 +157,38 @@
   <div class="en">ASHEN CATHEDRAL</div>
   <div class="lore">大教堂沉入積水的庭院，巨像在霧中垂首。<br>你是最後的餘燼——穿過游魂，擊敗守門騎士，推開那扇門。</div>
   <div class="controls"><b>WASD</b> 移動　<b>Shift</b> 奔跑　<b>空白</b> 翻滾　<b>點擊/J</b> 攻擊（連按二連擊）<br><b>Q</b> 鎖定　<b>F</b> 喝藥　<b>E</b> 篝火休息　拖曳旋轉鏡頭</div>
-  <button class="bigbtn" id="btnStart" type="button">踏入霧中</button>
+  <div class="menubtns">
+  <button class="bigbtn" id="btnStory" type="button">開始故事</button>
+  <button class="bigbtn" id="btnContinue" type="button" style="margin-top:12px">繼續故事</button>
+  <button class="bigbtn" id="btnStart" type="button" style="margin-top:12px">自由探索</button>
+  </div>
+  <div class="controls" id="saveInfo" style="margin-top:16px"></div>
 </div>
 <div class="screen hidden" id="death">
   <h1>YOU DIED</h1>
   <div class="lore" id="deathText">你死了。篝火還記得你。</div>
   <button class="bigbtn" id="btnRespawn" type="button">在篝火重生</button>
 </div>
+<div class="screen hidden" id="ending">
+  <div class="kicker" id="endKicker">終 幕</div>
+  <h1 id="endTitle" style="font-size:clamp(30px,6.5vw,56px)">自由的灰燼</h1>
+  <div class="en" id="endEn">FREE ASH</div>
+  <div class="lore" id="endLore"></div>
+  <div id="endingStats"></div>
+  <div class="menubtns">
+  <button class="bigbtn" id="btnNG" type="button">NG+ 敵人強化重玩故事</button>
+  <button class="bigbtn" id="btnReplay" type="button" style="margin-top:12px">再次遊玩故事</button>
+  <button class="bigbtn" id="btnFreeAfter" type="button" style="margin-top:12px">自由探索</button>
+  </div>
+</div>
 <div class="screen hidden" id="pause">
   <div class="kicker">PAUSED</div>
   <h1 style="font-size:clamp(30px,6vw,48px)">暫 停</h1>
   <div class="controls"><b>WASD</b> 移動　<b>Shift</b> 奔跑　<b>空白</b> 翻滾　<b>點擊/J</b> 攻擊<br><b>Q</b> 鎖定　<b>F</b> 喝藥　<b>E</b> 篝火休息</div>
+  <div class="controls" id="pauseObj"></div>
   <button class="bigbtn" id="btnResume" type="button">繼續</button>
   <button class="bigbtn" id="btnRestart" type="button" style="margin-top:14px">回到篝火重開</button>
+  <button class="bigbtn" id="btnMenu" type="button" style="margin-top:14px">存檔並回主選單</button>
 </div>
 
 <script type="importmap">
@@ -1512,7 +1557,7 @@ function addEnemy(kind,x,z,heading){
   }
   c.root.position.set(x,0,z);scene.add(c.root);
   const bar=hpBar(c.root,kind==='boss'?2.75:2.3);
-  const e={kind,c,bar,hp,maxhp:hp,dmg,souls,speed,reach,scale,heading,
+  const e={kind,c,bar,hp,maxhp:hp,baseHp:hp,baseDmg:dmg,dmg,souls,speed,reach,scale,heading,
     home:new THREE.Vector3(x,0,z),state:'idle',stateT:rand(2),atkCd:rand(0.4,1.2),
     flashT:0,phase:rand(9),dead:false,deadT:0,hitDone:false,aggro:false,patrolA:rand(Math.PI*2)};
   enemies.push(e);return e;
@@ -1598,6 +1643,7 @@ function playerStrike(){
       damageEnemy(e,dmg,crit);
     }
   }
+  if(storyStrikeTombstone(p,fwd))hitAny=true;
   if(hitAny){shake=Math.max(shake,0.12);sfx.clank();sfx.thud();}
 }
 function damageEnemy(e,dmg,crit){
@@ -1610,6 +1656,7 @@ function damageEnemy(e,dmg,crit){
   e.c.root.position.addScaledVector(dir,e.kind==='boss'?0.08:0.42);
   collide(e.c.root.position,0.55*e.scale);
   if(e.kind==='boss'&&!bossDefeated&&!e.introDone){e.introDone=true;onBossAggro();}
+  storyOnDamageEnemy(e);
   if(e.hp<=0)killEnemy(e);
   else if(e.kind!=='boss'&&Math.random()<0.75){e.state='stagger';e.stateT=0.42;}
   updateHUD();
@@ -1621,6 +1668,7 @@ function killEnemy(e){
   P.souls+=e.souls;sfx.souls();
   dmgNumber(pos,'+'+e.souls+' 靈魂','#bfe0ff',21);
   if(lockTarget===e)lockTarget=null;
+  storyOnKill(e);
   if(e.kind==='boss'){
     bossDefeated=true;doorGlow.intensity=260;roseGlow.intensity=300;
     toast('強 敵 已 倒 下','GREAT ENEMY FELLED',5200);sfx.bell();musicSet('bgm');
@@ -1630,6 +1678,7 @@ function killEnemy(e){
 }
 function onBossAggro(){
   if(bossDefeated)return;
+  if(storyBossGate())return;
   boss.aggro=true;sfx.boss();musicSet('bgm2');
   toast('守 門 騎 士','奧 德 里 克 · ALDRIC',3600);
   updateHUD();
@@ -1647,7 +1696,7 @@ function damagePlayer(dmg,fromPos){
   updateHUD();
 }
 function die(){
-  P.dead=true;P.deadT=0;gameState='dead';lockTarget=null;
+  P.dead=true;P.deadT=0;gameState='dead';lockTarget=null;storyOnDeath();
   sfx.death();musicDip=1;musicSet('ost');
   if(P.souls>0){
     droppedSouls=P.souls;P.souls=0;
@@ -1680,7 +1729,7 @@ function respawn(){
   camYaw=Math.PI;camPitch=0.23;camDist=8.8;lockTarget=null;
   resetEnemies(false);
   $('death').classList.add('hidden');elHurt.style.opacity=0;
-  gameState='play';musicSet('bgm');updateHUD();
+  gameState='play';musicSet(storyMusicForAct());updateHUD();storyOnRespawn();
 }
 function restAtBonfire(){
   if(P.restT>=0)return;
@@ -1688,7 +1737,7 @@ function restAtBonfire(){
   resetEnemies(false);sfx.rest();musicSet('bgm');
   burstSparks(BONFIRE.x,1.4,BONFIRE.z,46,2.6,0xffb36b);
   toast('篝 火 已 休 息','敵人已重生 · 原素瓶補滿',3000);
-  updateHUD();
+  updateHUD();storyOnRest();
 }
 function drinkFlask(){
   if(gameState!=='play'||P.dead||P.drinkT>=0||P.atkT>=0||P.rollT>=0)return;
@@ -1699,6 +1748,7 @@ function startRoll(moveDir){
   if(gameState!=='play'||P.dead||P.rollT>=0||P.drinkT>=0||P.restT>=0)return;
   if(!spendStamina(24))return;
   P.atkT=-1;P.comboQueued=false;
+  if(typeof story!=='undefined'&&story.mode==='story')story.rolled=true;
   P.rollT=0;P.iframes=Math.max(P.iframes,0.42);
   if(moveDir&&moveDir.lengthSq()>0.01){P.rollDir.copy(moveDir).normalize();
     P.heading=Math.atan2(P.rollDir.x,P.rollDir.z);}
@@ -1818,7 +1868,7 @@ function updateEnemy(e,dt){
   e.atkCd-=dt;
   let moveSpeed=0,windup01=-1,strike01=-1;
   const toPlayer=Math.atan2(ppos.x-pos.x,ppos.z-pos.z);
-  if(e.kind==='boss'&&!bossDefeated&&gameState==='play'&&(dist<19||ppos.z<-21)&&!e.introDone){
+  if(e.kind==='boss'&&!bossDefeated&&gameState==='play'&&((typeof story!=='undefined'&&story.mode==='story')?dist<16.5:(dist<19||ppos.z<-21))&&!e.introDone){
     e.introDone=true;onBossAggro();
   }
   if(gameState==='play'&&!P.dead&&dist<(e.kind==='boss'?21:15))e.aggro=true;
@@ -1838,7 +1888,7 @@ function updateEnemy(e,dt){
     }
   }else if(e.state==='strike'){
     e.stateT-=dt;strike01=1-clamp(e.stateT/0.24,0,1);
-    if(e.stateT<=0){e.state='recover';e.stateT=e.kind==='boss'?0.55:0.8;}
+    if(e.stateT<=0){e.state='recover';e.stateT=e.kind==='boss'?(e.phase2?0.3:0.55):0.8;}
   }else if(e.state==='recover'){
     e.stateT-=dt;strike01=1;
     if(e.stateT<=0){e.state='chase';e.atkCd=e.kind==='boss'?rand(0.5,1.0):rand(0.9,1.7);}
@@ -1850,7 +1900,7 @@ function updateEnemy(e,dt){
       pos.x+=Math.sin(e.heading)*moveSpeed*dt;
       pos.z+=Math.cos(e.heading)*moveSpeed*dt;
     }else if(e.atkCd<=0){
-      e.state='windup';e.windupDur=e.kind==='boss'?0.72:0.58;e.stateT=e.windupDur;
+      e.state='windup';e.windupDur=e.kind==='boss'?(e.phase2?0.5:0.72):0.58;e.stateT=e.windupDur;
       if(e.kind==='boss'&&Math.random()<0.4)tone(82,0.7,0.2,'sawtooth',64);
     }
   }else{ // patrol
@@ -1886,6 +1936,7 @@ const keys={};let joyVec={x:0,y:0};
 addEventListener('keydown',ev=>{
   if(['Space','Tab','ArrowUp','ArrowDown'].includes(ev.code))ev.preventDefault();
   if(ev.repeat)return;keys[ev.code]=true;
+  if(storyDialogueKey(ev.code))return;
   if(ev.code==='Space')startRoll(currentMoveDir());
   if(ev.code==='KeyJ')startAttack();
   if(ev.code==='KeyF')drinkFlask();
@@ -1896,7 +1947,7 @@ addEventListener('keydown',ev=>{
     else if(gameState==='pause')pauseGame(false);
   }
 });
-addEventListener('keyup',ev=>keys[ev.code]=false);
+addEventListener('keyup',ev=>{if(ev.code==='Space')ev.preventDefault();keys[ev.code]=false;});
 function inputAxes(){
   let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyVec.x;
   let y=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyVec.y;
@@ -1911,7 +1962,8 @@ function currentMoveDir(){
 }
 function interact(){
   if(gameState!=='play'||P.dead)return;
-  if(P.c.root.position.distanceTo(BONFIRE)<4.2)restAtBonfire();
+  if(storyInteract())return;
+  if(P.c.root.position.distanceTo(BONFIRE)<5.2)restAtBonfire();
 }
 function toggleLock(){
   if(gameState!=='play')return;
@@ -1935,6 +1987,7 @@ canvas.addEventListener('pointermove',ev=>{
 });
 canvas.addEventListener('pointerup',ev=>{
   dragging=false;
+  if(storyDialogueActive())return;
   if(gameState==='play'&&dragMoved<7&&performance.now()-downT<350&&ev.pointerType==='mouse')startAttack();
 });
 canvas.addEventListener('wheel',ev=>{
@@ -1980,22 +2033,32 @@ $('btnMute').onclick=()=>{
   if(masterGain)masterGain.gain.value=muted?0:0.85;updateMusic(0);
 };
 function pauseGame(on){
-  if(on&&gameState==='play'){gameState='pause';$('pause').classList.remove('hidden');}
+  if(on&&gameState==='play'){gameState='pause';$('pauseObj').textContent=story.mode==='story'?$('objAct').textContent+' — '+$('objTxt').textContent.replace(/\n/g,'　'):'';$('pause').classList.remove('hidden');}
   else if(!on&&gameState==='pause'){gameState='play';$('pause').classList.add('hidden');}
 }
 $('btnPause').onclick=()=>pauseGame(gameState==='play');
 $('btnResume').onclick=()=>pauseGame(false);
 $('btnRestart').onclick=()=>{$('pause').classList.add('hidden');respawn();};
 $('btnRespawn').onclick=()=>respawn();
-$('btnStart').onclick=()=>{
+function enterGame(){
+  if(document.activeElement)document.activeElement.blur();
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
-  startMusic();musicSet('bgm');
-  $('start').classList.add('hidden');
+  startMusic();
+  $('start').classList.add('hidden');$('ending').classList.add('hidden');
   gameState='play';document.body.classList.add('playing');elPlace.style.opacity=1;
   setTimeout(()=>elPlace.style.opacity=0,6500);
-  toast('灰 燼 大 教 堂','ASHEN CATHEDRAL',4200);sfx.bell();
   updateHUD();
-};
+}
+$('btnStart').onclick=()=>{story.mode='free';storyRefreshWorld();enterGame();musicSet('bgm');
+  toast('灰 燼 大 教 堂','ASHEN CATHEDRAL · 自由探索',4200);sfx.bell();};
+$('btnStory').onclick=()=>{enterGame();startStory(0);};
+$('btnContinue').onclick=()=>{enterGame();continueStory();};
+$('btnMenu').onclick=()=>{storySave();$('pause').classList.add('hidden');
+  gameState='start';document.body.classList.remove('playing');$('start').classList.remove('hidden');
+  storyRefreshMenu();musicSet('ost');};
+$('btnNG').onclick=()=>{enterGame();startStory((story.ng||0)+1);};
+$('btnReplay').onclick=()=>{enterGame();startStory(0);};
+$('btnFreeAfter').onclick=()=>{story.mode='free';storyRefreshWorld();enterGame();musicSet('bgm');};
 addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
@@ -2008,6 +2071,441 @@ addEventListener('resize',()=>{
     for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}
     ctx.putImageData(img,0,0);
   },90);
+}
+
+
+/* ============ STORY MODE 《灰燼大教堂・守門人》起承轉合 ============ */
+const STORY_KEY='ashen-story-v1';
+const story={mode:'free',act:0,frags:[false,false,false,false,false],kills:0,rested:false,
+  lanterns:[false,false],bell:false,deaths:0,ng:0,ending:null,bossTalked:false,
+  moved:0,rolled:false,attacked:false,tombBroken:false,sealToastT:0,startedAt:0,playSecs:0,choiceReady:false};
+let dlgQueue=[],dlgCb=null,dlgActive=false,subtitleTimer=null;
+// memory fragments + beacons
+const FRAG_POS=[[2.8,23.2],[-10.4,-7.6],[16.6,-14.2],[-6.2,-20.5],[-17.6,-30.6]];
+const fragObjs=FRAG_POS.map(([x,z],i)=>{
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const shard=mesh(new THREE.OctahedronGeometry(0.34),
+    new THREE.MeshStandardMaterial({color:0xbfe0ff,emissive:0x6fb7ff,emissiveIntensity:2.6,roughness:0.15,metalness:0.1}),0,1.35,0,g);
+  shard.castShadow=false;
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0x8fc9ff,transparent:true,opacity:0.75,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.position.y=1.35;halo.scale.set(2.6,2.6,1);g.add(halo);
+  const beam=mesh(new THREE.CylinderGeometry(0.16,0.42,9,12,1,true),
+    new THREE.MeshBasicMaterial({color:0x8fc9ff,transparent:true,opacity:0.16,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),0,4.5,0,g);
+  beam.castShadow=false;
+  g.visible=false;scene.add(g);
+  return {g,shard,halo,x,z,i};
+});
+// training tombstone (act 1)
+const tombstone=new THREE.Group();tombstone.position.set(-3.4,0,24.6);tombstone.rotation.y=0.4;
+box(1.1,1.7,0.28,M.stoneDark,0,0.85,0,tombstone);
+box(1.3,0.3,0.5,M.stoneDark,0,0.15,0,tombstone);
+const tombTop=sph(0.55,M.stoneDark,0,1.7,0,tombstone,14,10);tombTop.scale.set(1,0.55,0.26);
+tombstone.visible=false;scene.add(tombstone);
+// courtyard bell shrine (act 2)
+const bellShrine=new THREE.Group();bellShrine.position.set(6.2,0,-32.6);
+box(0.22,3.1,0.22,M.wood,-0.85,1.55,0,bellShrine);box(0.22,3.1,0.22,M.wood,0.85,1.55,0,bellShrine);
+box(2.3,0.24,0.5,M.wood,0,3.2,0,bellShrine);
+const bellMesh=cone(0.52,0.85,M.gold,0,2.55,0,bellShrine,16);bellMesh.rotation.x=Math.PI;
+sph(0.13,M.gold,0,2.05,0,bellShrine,10,8);
+const bellHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:texSoft,color:0xffd98a,transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+bellHalo.position.y=2.5;bellHalo.scale.set(2.6,2.6,1);bellShrine.add(bellHalo);
+bellShrine.visible=false;scene.add(bellShrine);
+colliders.push({x:6.2,z:-32.6,r:1.0});
+const LANTERN_POS=[[-7.5,-2],[7.5,-26]];
+// choice beacons (act 4)
+function makeBeacon(x,z,color){
+  const b=mesh(new THREE.CylinderGeometry(0.5,1.1,14,16,1,true),
+    new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.2,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),x,7,z);
+  b.castShadow=false;b.visible=false;return b;
+}
+const beaconBonfire=makeBeacon(BONFIRE.x,BONFIRE.z,0xffa64d);
+const beaconDoor=makeBeacon(0,-44.5,0xfff3d6);
+
+function storySave(){
+  if(story.mode!=='story')return;
+  try{localStorage.setItem(STORY_KEY,JSON.stringify({act:story.act,frags:story.frags,kills:story.kills,
+    rested:story.rested,lanterns:story.lanterns,bell:story.bell,deaths:story.deaths,ng:story.ng,
+    souls:P.souls,playSecs:Math.round(story.playSecs),ending:story.ending}));}catch(e){}
+  storyRefreshMenu();
+}
+function storyLoad(){
+  try{const d=JSON.parse(localStorage.getItem(STORY_KEY));return d&&d.act?d:null;}catch(e){return null;}
+}
+function storyRefreshMenu(){
+  const d=storyLoad(),btn=$('btnContinue'),info=$('saveInfo');
+  if(!btn)return;
+  btn.disabled=!d;
+  const names=['','第一幕・篝火醒來','第二幕・庭院的記憶','第三幕・守門騎士','第四幕・抉擇'];
+  info.textContent=d?`存檔：${names[d.act]||''} · 記憶碎片 ${d.frags.filter(Boolean).length}/5 · 死亡 ${d.deaths} 次${d.ng?' · NG+'+d.ng:''}`:'尚無故事存檔';
+}
+function storyMusicForAct(){
+  if(story.mode!=='story')return 'bgm';
+  return story.act>=4?'ost':story.act===3?'bgm2':'bgm';
+}
+function showActCard(k,t,sub,cb){
+  $('actK').textContent=k;$('actT').textContent=t;$('actS').textContent=sub;
+  const c=$('actcard');c.classList.add('on');sfx.bell();
+  setTimeout(()=>{c.classList.remove('on');if(cb)cb();},2900);
+}
+function showDialogue(lines,cb){
+  dlgQueue=lines.slice();dlgCb=cb||null;dlgActive=true;
+  if(gameState==='play')gameState='dialogue';
+  $('dialogue').classList.add('on');dlgRender();
+}
+function dlgRender(){
+  const cur=dlgQueue[0];if(!cur)return dlgEnd();
+  $('dlgWho').textContent=cur[0];$('dlgLine').textContent=cur[1];
+}
+function dlgAdvance(){
+  if(!dlgActive)return;
+  dlgQueue.shift();tone(880,0.08,0.04,'sine');
+  if(dlgQueue.length)dlgRender();else dlgEnd();
+}
+function dlgEnd(){
+  dlgActive=false;dlgQueue=[];$('dialogue').classList.remove('on');
+  if(gameState==='dialogue')gameState='play';
+  const cb=dlgCb;dlgCb=null;if(cb)cb();
+}
+function storyDialogueActive(){return dlgActive;}
+function storyDialogueKey(code){
+  if(!dlgActive)return false;
+  if(code==='Space'||code==='KeyE'||code==='Enter'){dlgAdvance();return true;}
+  if(code==='Escape'){dlgQueue=[];dlgEnd();return true;}
+  return true; // block gameplay keys during dialogue
+}
+$('dialogue').addEventListener('click',ev=>{ev.stopPropagation();dlgAdvance();});
+$('dlgSkip').addEventListener('click',ev=>{ev.stopPropagation();dlgQueue=[];dlgEnd();});
+function subtitle(text,dur=3800){
+  const el=$('subtitle');el.textContent=text;el.style.opacity=1;
+  clearTimeout(subtitleTimer);subtitleTimer=setTimeout(()=>el.style.opacity=0,dur);
+}
+function storyObjective(){
+  const o=$('objective');
+  if(story.mode!=='story'||story.ending){o.style.opacity=0;return;}
+  o.style.opacity=1;
+  const ck=b=>b?'✓':'○';
+  if(story.act===1){
+    $('objAct').textContent='起 · 第一幕 篝火醒來';
+    $('objTxt').textContent=
+      `${ck(story.moved>2.5)} 移動探索（WASD）\n${ck(story.rolled)} 翻滾（空白鍵）\n${ck(story.tombBroken||story.kills>0)} 擊碎訓練墓碑或擊敗游魂\n${ck(story.rested)} 在篝火休息（E）\n${ck(story.frags[0])} 拾起篝火旁的記憶碎片`;
+  }else if(story.act===2){
+    const n=story.frags.slice(1).filter(Boolean).length;
+    $('objAct').textContent='承 · 第二幕 庭院的記憶';
+    $('objTxt').textContent=
+      `${ck(n>=4)} 記憶碎片 ${n}/4（藍色光柱）\n${ck(story.kills>=3)} 擊敗游魂 ${Math.min(story.kills,3)}/3\n${ck(story.lanterns[0]&&story.lanterns[1])} 點亮庭院燈籠 ${story.lanterns.filter(Boolean).length}/2（E）\n${ck(story.bell)} 敲響庭院之鐘（E）`;
+  }else if(story.act===3){
+    $('objAct').textContent='轉 · 第三幕 守門騎士';
+    $('objTxt').textContent=boss.phase2?'奧德里克燃起了過去的自己——撐下去':'封印已解。走向大門，面對守門騎士奧德里克';
+  }else if(story.act===4){
+    $('objAct').textContent='合 · 第四幕 抉擇';
+    $('objTxt').textContent='回到篝火繼承守門之位（E）\n或走進大門的光，熄滅篝火離開';
+  }
+}
+function storyRefreshWorld(){
+  const inStory=story.mode==='story';
+  fragObjs.forEach((f,i)=>{f.g.visible=inStory&&!story.frags[i]&&(i===0?story.act===1:story.act>=2);});
+  tombstone.visible=inStory&&story.act===1&&!story.tombBroken;
+  bellShrine.visible=inStory&&story.act>=2&&!story.bell;
+  beaconBonfire.visible=beaconDoor.visible=inStory&&story.act===4&&story.choiceReady&&!story.ending;
+  storyObjective();
+}
+function applyNG(){
+  const ng=story.ng||0;
+  enemies.forEach(e=>{
+    e.maxhp=Math.round(e.baseHp*(1+0.5*ng));e.dmg=Math.round(e.baseDmg*(1+0.3*ng));
+    if(!e.dead)e.hp=e.maxhp;
+  });
+}
+function storyResetPlayer(x=0,z=27){
+  P.hp=P.maxhp;P.st=100;P.flasks=P.maxFlasks;P.dead=false;P.deadT=0;
+  P.atkT=P.rollT=P.hurtT=P.drinkT=P.restT=-1;P.heading=Math.PI;
+  P.c.root.position.set(x,groundY(x,z),z);
+  if(P.c.pivot){P.c.pivot.rotation.set(0,0,0);P.c.pivot.position.y=0.95;}
+  camYaw=Math.PI;camPitch=0.23;camDist=8.8;lockTarget=null;
+  $('death').classList.add('hidden');elHurt.style.opacity=0;
+}
+function startStory(ng){
+  const myToken=(story.token=(story.token||0)+1);
+  story.mode='story';story.ng=ng||0;story.act=1;story.frags=[false,false,false,false,false];
+  story.kills=0;story.rested=false;story.lanterns=[false,false];story.bell=false;
+  story.deaths=0;story.ending=null;story.bossTalked=false;story.moved=0;story.rolled=false;
+  story.attacked=false;story.tombBroken=false;story.playSecs=0;story.choiceReady=false;
+  bossDefeated=false;boss.phase2=false;P.souls=0;droppedSouls=0;
+  if(bloodstain){scene.remove(bloodstain);bloodstain=null;}
+  scene.fog.density=0.0115;scene.fog.color.set(0x2a3442);
+  resetEnemies(true);applyNG();storyResetPlayer();
+  tombstone.rotation.x=0;tombstone.position.y=0;
+  musicSet('ost');storyRefreshWorld();storySave();updateHUD();
+  showActCard('起 · 第一幕','篝 火 醒 來','THE GATEKEEPER'+(story.ng?' · NG+'+story.ng:''),()=>{if(story.token!==myToken)return;
+    showDialogue([
+      ['旁白','灰燼落滿庭院。你在篝火旁醒來，鎧甲還溫熱，名字卻想不起來。'],
+      ['旁白','遠處有鐘聲。積水倒映著大教堂，巨像垂首，像在等誰回來。'],
+      ['？？？','（一個女人的聲音，近得像在耳邊）……你終於醒了。先站起來，騎士。'],
+      ['旁白','先熟悉你的身體與劍。然後，拾起篝火旁那塊發光的碎片——那是你的。'],
+    ],()=>{musicSet('bgm');storyObjective();});
+  });
+}
+function continueStory(){
+  const d=storyLoad();if(!d){startStory(0);return;}
+  story.mode='story';story.act=d.act;story.frags=d.frags;story.kills=d.kills;story.rested=d.rested;
+  story.lanterns=d.lanterns;story.bell=d.bell;story.deaths=d.deaths;story.ng=d.ng||0;
+  story.ending=null;story.playSecs=d.playSecs||0;story.bossTalked=story.act>3;
+  story.moved=99;story.rolled=true;story.tombBroken=story.act>1;story.choiceReady=story.act>=4;
+  bossDefeated=story.act>=4;boss.phase2=false;P.souls=d.souls||0;
+  scene.fog.density=story.act>=2?0.0145:0.0115;
+  resetEnemies(true);applyNG();storyResetPlayer();
+  if(bossDefeated){boss.dead=true;boss.c.root.visible=false;}
+  musicSet(storyMusicForAct());storyRefreshWorld();updateHUD();
+  toast('故 事 繼 續','第'+'一二三四'[story.act-1]+'幕 · 記憶碎片 '+story.frags.filter(Boolean).length+'/5',3600);
+}
+function storyGotoAct(n){ // dev/shortcut for verification
+  if(story.mode!=='story')startStory(0);
+  story.token=(story.token||0)+1;$('actcard').classList.remove('on');
+  dlgQueue=[];if(dlgActive)dlgEnd();
+  story.act=n;
+  if(n>=2){story.frags[0]=true;story.rested=true;story.tombBroken=true;story.moved=99;story.rolled=true;}
+  if(n>=3){story.frags=[true,true,true,true,true];story.kills=3;story.lanterns=[true,true];story.bell=true;}
+  if(n>=4){bossDefeated=true;boss.dead=true;boss.c.root.visible=false;story.choiceReady=true;}
+  scene.fog.density=n>=2?0.0145:0.0115;
+  storyResetPlayer(0,n>=3?-14:27);
+  musicSet(storyMusicForAct());storyRefreshWorld();storySave();updateHUD();
+}
+const FRAG_MEMORY=[
+  [['記憶碎片','篝火的光裡，一個女人握住你的手：「答應我——不要打開那扇門。」'],
+   ['旁白','你想不起她的臉。但你的手記得，劍柄上還留著她的緞帶。']],
+  [['記憶碎片・騎士團','「灰燼騎士團，守門至死。」五十把劍插進庭院的積水裡，宣誓聲震落屋簷的灰。'],
+   ['旁白','如今只剩游魂在霧裡徘徊。他們的鎧甲，和你的一模一樣。']],
+  [['記憶碎片・瘟疫','瘟疫從門後滲出來，先是鐘聲停了，然後是鳥。團長下令：封門，焚院，不留活口。'],
+   ['旁白','無頭巨像的頭顱躺在積水裡——那是團長親手斬下的，因為他先發了瘋。']],
+  [['記憶碎片・封印','封印需要一個守門人活著站在門前，以記憶為柴，燒一百年。'],
+   ['？？？','「我來。」——那是你的聲音。你搶在所有人之前，站到了門前。']],
+  [['記憶碎片・名字','「奧德里克。」女人最後一次叫你的名字，「如果有一天你忘了自己，就回篝火旁來。」'],
+   ['旁白','守門騎士奧德里克……門前那個身影，披著和你一樣的紅披風。']],
+];
+function storyCollectFragment(i,force){
+  if(story.mode!=='story'||story.frags[i])return false;
+  story.frags[i]=true;sfx.souls();burstSparks(FRAG_POS[i][0],1.5,FRAG_POS[i][1],44,3,0x8fc9ff);
+  storyRefreshWorld();storySave();
+  showDialogue(FRAG_MEMORY[i],()=>{storyCheckProgress();});
+  return true;
+}
+function storyCheckProgress(){
+  if(story.mode!=='story')return;
+  if(story.act===1&&story.moved>2.5&&story.rolled&&(story.tombBroken||story.kills>0)&&story.rested&&story.frags[0]){
+    story.act=2;scene.fog.density=0.0145;
+    showActCard('承 · 第二幕','庭 院 的 記 憶','MEMORIES IN THE FLOODED COURT',()=>{
+      showDialogue([
+        ['旁白','霧變濃了，烏鴉聚上塔尖。庭院裡還有四塊碎片，在巨像與積水之間發光。'],
+        ['？？？','把記憶撿回來。點亮燈籠，敲響庭院之鐘——封印會聽見你。'],
+      ],()=>storyObjective());
+    });
+    musicSet('bgm');storyRefreshWorld();storySave();
+  }else if(story.act===2&&story.frags.slice(1).every(Boolean)&&story.kills>=3
+      &&story.lanterns[0]&&story.lanterns[1]&&story.bell){
+    story.act=3;
+    showActCard('轉 · 第三幕','守 門 騎 士','THE SEAL IS BROKEN',()=>{
+      showDialogue([
+        ['旁白','鐘聲盪過積水。大門前的封印像冰一樣裂開，紅披風的身影緩緩抬頭。'],
+        ['奧德里克','……你回來了。比我預想的，晚了整整一百年。'],
+      ],()=>storyObjective());
+    });
+    storyRefreshWorld();storySave();
+  }
+  storyObjective();
+}
+function storyOnKill(e){
+  if(story.mode!=='story')return;
+  if(e.kind!=='boss'){story.kills++;storySave();storyCheckProgress();return;}
+  // boss defeated -> act 4 choice
+  story.act=4;story.choiceReady=false;musicSet('ost');
+  setTimeout(()=>{
+    if(story.mode!=='story')return;
+    showDialogue([
+      ['奧德里克','（他跪倒在積水裡，劍尖垂地）打得好……不愧是我。'],
+      ['奧德里克','一百年前我選擇留下，燒自己的記憶守這扇門。如今換你選了。'],
+      ['奧德里克','回篝火坐下，繼承守門之位，霧會繼續替你記得一切——'],
+      ['奧德里克','或者推開門走出去。篝火熄滅，封印消散，你自由了……代價，門後的東西也自由了。'],
+      ['旁白','抉擇吧，騎士。金色的光柱是篝火，白色的光柱是大門。'],
+    ],()=>{story.choiceReady=true;storyRefreshWorld();storySave();});
+    showActCard('合 · 第四幕','抉 擇','THE CHOICE');
+  },2600);
+  storySave();
+}
+function storyOnDamageEnemy(e){
+  if(story.mode!=='story'||e.kind!=='boss'||boss.phase2||e.hp>e.maxhp*0.5||e.hp<=0)return;
+  boss.phase2=true;boss.speed*=1.38;boss.dmg=Math.round(boss.dmg*1.25);
+  burstSparks(e.c.root.position.x,2.2,e.c.root.position.z,70,5,0xff8a5e);
+  shake=Math.max(shake,0.4);sfx.boss();musicSet('bgm2');
+  subtitle('奧德里克：「那就讓我看看——你還記得多少！」',4200);
+  toast('守 門 騎 士 · 燃 燼','第二階段',2600);
+  storyObjective();
+}
+function storyBossGate(){
+  if(story.mode!=='story'||story.act>3)return false;
+  if(story.act===3&&!story.bossTalked){
+    story.bossTalked=true;
+    showDialogue([
+      ['奧德里克','站住。看清楚我的臉——那是你一百年前的臉。'],
+      ['奧德里克','我是選擇留下的那個你。你是被篝火送回來的那個我。'],
+      ['奧德里克','想推開門，先證明你比我更配做決定。拔劍吧，奧德里克！'],
+    ],()=>{
+      boss.aggro=true;sfx.boss();musicSet('bgm2');
+      toast('守 門 騎 士','奧 德 里 克 · ALDRIC',3600);updateHUD();
+    });
+    return true;
+  }
+  return story.act<3;
+}
+function storyOnRest(){if(story.mode==='story'){story.rested=true;storySave();storyCheckProgress();}}
+function storyOnDeath(){if(story.mode==='story'){story.deaths++;storySave();}}
+function storyOnRespawn(){
+  if(story.mode!=='story')return;
+  if(story.act===3&&!bossDefeated){boss.phase2=false;boss.speed=2.5;boss.dmg=boss.baseDmg*(1+0.3*story.ng);
+    subtitle('奧德里克：「再來。守門人從不缺時間。」',3600);}
+  storyRefreshWorld();
+}
+function storyStrikeTombstone(p,fwd){
+  if(story.mode!=='story'||story.act!==1||story.tombBroken)return false;
+  const to=tombstone.position.clone().sub(p);to.y=0;
+  if(to.length()<3.6&&to.normalize().dot(fwd)>-0.25){
+    story.tombBroken=true;story.attacked=true;
+    tombstone.rotation.x=-1.25;tombstone.position.y=-0.25;
+    burstSparks(tombstone.position.x,1,tombstone.position.z,36,3.4,0xd8c79a);
+    toast('訓 練 墓 碑 已 碎','你的劍，還記得怎麼揮',3000);
+    storyRefreshWorld();storySave();storyCheckProgress();
+    return true;
+  }
+  return false;
+}
+function storyInteract(){
+  if(story.mode!=='story')return false;
+  const pos=P.c.root.position;
+  if(story.act===4&&story.choiceReady&&pos.distanceTo(BONFIRE)<4.2){storyEnding('gate');return true;}
+  if(story.act>=2){
+    for(let i=0;i<2;i++){
+      if(!story.lanterns[i]&&Math.hypot(pos.x-LANTERN_POS[i][0],pos.z-LANTERN_POS[i][1])<3.4){
+        story.lanterns[i]=true;sfx.rest();
+        burstSparks(LANTERN_POS[i][0],3.8,LANTERN_POS[i][1],40,2.6,0xffb36b);
+        toast('燈 籠 已 點 亮',(i+1)+' / 2 · 霧裡多了一點光',3000);
+        storySave();storyCheckProgress();return true;
+      }
+    }
+    if(!story.bell&&pos.distanceTo(bellShrine.position)<3.6){
+      story.bell=true;sfx.bell();bellMesh.rotation.z=0.5;
+      setTimeout(()=>bellMesh.rotation.z=-0.4,420);setTimeout(()=>bellMesh.rotation.z=0,900);
+      toast('庭 院 之 鐘 已 敲 響','封印在霧中震動',3400);
+      storyRefreshWorld();storySave();storyCheckProgress();return true;
+    }
+  }
+  return false;
+}
+function storyPrompt(){
+  if(story.mode!=='story'||gameState!=='play')return '';
+  const pos=P.c.root.position;
+  if(story.act===4&&story.choiceReady){
+    if(pos.distanceTo(BONFIRE)<4.2)return 'E — 坐下，繼承守門之位';
+    if(pos.z<-41)return '走進光裡 — 熄滅篝火，離開';
+  }
+  if(story.act>=2){
+    for(let i=0;i<2;i++)if(!story.lanterns[i]
+      &&Math.hypot(pos.x-LANTERN_POS[i][0],pos.z-LANTERN_POS[i][1])<3.4)return 'E — 點亮庭院燈籠';
+    if(!story.bell&&pos.distanceTo(bellShrine.position)<3.6)return 'E — 敲響庭院之鐘';
+  }
+  if(story.act<3&&pos.z<-20)return '封印未解——先找回記憶';
+  return '';
+}
+function storyEnding(kind){
+  if(story.ending)return;
+  story.ending=kind;story.choiceReady=false;musicSet('ost');
+  beaconBonfire.visible=beaconDoor.visible=false;
+  if(kind==='gate'){
+    P.c.root.position.set(1.6,0,22.6);P.heading=Math.atan2(BONFIRE.x-1.6,BONFIRE.z-22.6);
+    P.restT=0;
+    playerC.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.alphaTest>0)
+      o.material=o.material.clone(),o.material.color.set(0x6a6f76);});
+    showDialogue([
+      ['旁白','你坐回篝火旁。披風的紅一點一點褪成灰，像一百年前那樣。'],
+      ['？？？','「這次換我等你。」女人的聲音遠去了，霧替你記得一切。'],
+      ['旁白','大教堂的門依然緊閉。守門人奧德里克，在篝火旁睜著眼睛睡去。'],
+    ],()=>storyShowEnding(kind));
+  }else{
+    doorGlow.intensity=520;scene.fog.density=0.004;scene.fog.color.set(0x9db4c6);
+    sun.intensity=3.6;sun.color.set(0xffe3b8);
+    showDialogue([
+      ['旁白','你推開大門。沒有瘟疫，沒有怪物——只有清晨的光，和積水退去的庭院。'],
+      ['旁白','封印的代價，原來是守門人自己的記憶。門後什麼都沒有，除了自由。'],
+      ['？？？','「奧德里克。」這次你聽清了，是你自己的聲音，「回家了。」'],
+    ],()=>storyShowEnding(kind));
+  }
+  storySave();
+}
+function storyShowEnding(kind){
+  gameState='ending';document.body.classList.remove('playing');
+  const mins=Math.floor(story.playSecs/60),secs=Math.floor(story.playSecs%60);
+  const grade=story.deaths===0?'S':story.deaths<=2?'A':story.deaths<=5?'B':'C';
+  $('endKicker').textContent=kind==='gate'?'結 局 一 · 繼 承':'結 局 二 · 離 開';
+  $('endTitle').textContent=kind==='gate'?'你即守門人':'自由的灰燼';
+  $('endEn').textContent=kind==='gate'?'YOU ARE THE GATEKEEPER':'FREE ASH';
+  $('endLore').textContent=kind==='gate'
+    ?'篝火不熄，門不開。下一個百年，由你來守。'
+    :'篝火熄滅，霧散天明。灰燼騎士走進了清晨。';
+  $('endingStats').innerHTML=
+    `用時 <b>${mins}:${String(secs).padStart(2,'0')}</b>　死亡 <b>${story.deaths}</b> 次　靈魂 <b>${P.souls.toLocaleString()}</b><br>`+
+    `記憶碎片 <b>${story.frags.filter(Boolean).length}/5</b>　評級 <b style="font-size:26px">${grade}</b>${story.ng?'　NG+'+story.ng:''}`;
+  $('ending').classList.remove('hidden');
+  try{localStorage.removeItem(STORY_KEY);}catch(e){}
+  storyRefreshMenu();
+}
+function storyUpdate(dt){
+  if(story.mode!=='story')return;
+  if(gameState==='play')story.playSecs+=dt;
+  const pos=P.c.root.position;
+  // act1 tutorial tracking
+  if(story.act===1&&gameState==='play'){
+    const nowMs=performance.now();
+    const realDt=story._lastMs?Math.min(0.6,(nowMs-story._lastMs)/1000):dt;
+    story._lastMs=nowMs;
+    if(P.speed>0.4)story.moved+=Math.max(P.speed,2.2)*realDt;
+    if(inputAxes().mag>0.1)story.moved+=realDt*4.6;
+    if(P.rollT>=0&&!story.rolled){story.rolled=true;storyCheckProgress();}
+    if(P.atkT>=0)story.attacked=true;
+    storyCheckProgress();
+  }
+  // fragment pickup + animation
+  fragObjs.forEach((f,i)=>{
+    if(!f.g.visible)return;
+    f.shard.rotation.y+=dt*2.2;f.shard.position.y=1.35+Math.sin(elapsed*2.4+i)*0.16;
+    f.halo.material.opacity=0.55+Math.sin(elapsed*3.2+i*1.4)*0.25;
+    if(gameState==='play'&&Math.hypot(pos.x-f.x,pos.z-f.z)<2.3)storyCollectFragment(i);
+  });
+  if(bellShrine.visible)bellHalo.material.opacity=0.35+Math.sin(elapsed*2.8)*0.2;
+  if(beaconBonfire.visible){
+    beaconBonfire.material.opacity=0.15+Math.sin(elapsed*2.6)*0.08;
+    beaconDoor.material.opacity=0.15+Math.cos(elapsed*2.6)*0.08;
+  }
+  // seal gate before act 3
+  if(story.act<3&&gameState==='play'){
+    boss.aggro=false;
+    if(pos.z<-23.5){
+      pos.z=-23.5;
+      if(elapsed>story.sealToastT){story.sealToastT=elapsed+6;
+        toast('封 印 未 解','找回記憶、點亮燈籠、敲響庭院之鐘',3600);sfx.bell();}
+    }
+  }
+  // act4 door choice
+  if(story.act===4&&story.choiceReady&&gameState==='play'&&pos.z<-44.3)storyEnding('free');
+}
+storyRefreshMenu();
+// verification shortcuts: ?act=1..4 / ?ending=gate|free (auto-start story)
+{
+  const q=new URLSearchParams(location.search);
+  if(q.get('act')||q.get('ending')){
+    setTimeout(()=>{
+      enterGame();
+      if(q.get('ending')){storyGotoAct(4);storyEnding(q.get('ending')==='gate'?'gate':'free');}
+      else storyGotoAct(clamp(parseInt(q.get('act'))||1,1,4));
+    },350);
+  }
 }
 
 /* ============ main loop ============ */
@@ -2101,13 +2599,14 @@ function updatePlayer(dt){
   // prompt
   let prompt='';
   if(gameState==='play'&&!P.dead){
-    if(pos.distanceTo(BONFIRE)<4.2)prompt='E — 在篝火休息';
+    if(pos.distanceTo(BONFIRE)<5.2)prompt='E — 在篝火休息';
     else if(bloodstain&&pos.distanceTo(bloodstain.position)<5)prompt='取回你的靈魂';
     else if(pos.z<-42.5&&bossDefeated)prompt='大門敞開著，燭光在門後搖曳';
     else if(pos.z<-42.5&&!bossDefeated)prompt='守門騎士擋在門前';
   }
+  const sp=storyPrompt();if(sp)prompt=sp;
   elPrompt.textContent=prompt;elPrompt.style.opacity=prompt?1:0;
-  if(bossDefeated&&pos.z<-43.5&&!doorToastDone){
+  if(bossDefeated&&pos.z<-43.5&&!doorToastDone&&story.mode!=='story'){
     doorToastDone=true;toast('餘 燼 之 路','展示版到此——門後的故事，留給下一個案例',5200);
   }
   updateHUD();
@@ -2225,6 +2724,7 @@ function animate(){
     updatePlayer(dt);
     enemies.forEach(e=>updateEnemy(e,dt));
     updateWorld(dt);
+    storyUpdate(dt);
   }
   updateCamera(dt);
   updateMusic(dt);
@@ -2256,7 +2756,15 @@ window.__ashen={P,enemies,boss,scene,camera,renderer,info:()=>({calls:renderer.i
   music:()=>({ctx:musicCtx,override:musicOverride,active:musicActive(),
     vols:Object.fromEntries(MUSIC_ORDER.map(k=>[k,+MUSIC[k].el.volume.toFixed(3)])),
     ok:Object.fromEntries(MUSIC_ORDER.map(k=>[k,MUSIC[k].ok]))}),
-  attack:startAttack,roll:()=>startRoll(currentMoveDir()),lock:toggleLock};
+  attack:startAttack,roll:()=>startRoll(currentMoveDir()),lock:toggleLock,
+  story:()=>({mode:story.mode,act:story.act,frags:story.frags.slice(),kills:story.kills,
+    rested:story.rested,lanterns:story.lanterns.slice(),bell:story.bell,deaths:story.deaths,
+    bossPhase2:!!boss.phase2,ending:story.ending,dialogue:storyDialogueActive(),
+    moved:Math.round(story.moved*10)/10,rolled:story.rolled,tomb:story.tombBroken}),
+  startStory:ng=>{enterGame();startStory(ng||0);},
+  gotoAct:n=>{enterGame();storyGotoAct(n);},
+  collectFrag:i=>storyCollectFragment(i,true),
+  ending:k=>storyEnding(k)};
 </script>
 </body>
 </html>
